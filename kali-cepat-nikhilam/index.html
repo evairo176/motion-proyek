@@ -276,19 +276,16 @@ var PAPAN_PAL = {
   stabilo:    'rgba(250, 204, 21, 0.56)'
 };
 
-// Intro Klebet 8 detik di depan. Semua timing papan digeser sebesar ini.
-var T_INTRO = 8.0;
-
 // Helper sinkronisasi langsung dengan window.KATA
 var papanKataCari = function(frasa, minIdx) {
   var list = (typeof window !== 'undefined' && Array.isArray(window.KATA)) ? window.KATA : [];
-  var bersih = function(w) { return String(w || '').toLowerCase().replace(/[^a-z0-9\-]/g, ''); };
-  var target = frasa.toLowerCase().split(/\s+/).map(bersih);
+  var target = frasa.toLowerCase().split(/\s+/);
   var startIdx = minIdx || 0;
   for (var i = startIdx; i <= list.length - target.length; i++) {
     var cocok = true;
     for (var j = 0; j < target.length; j++) {
-      if (bersih(list[i + j].w || list[i + j].word) !== target[j]) {
+      var raw = String(list[i + j].w || list[i + j].word || '').toLowerCase().replace(/[^a-z0-9\-]/g, '');
+      if (raw !== target[j]) {
         cocok = false;
         break;
       }
@@ -351,7 +348,7 @@ var T_B1_END = K_S2_BASE.t - 0.35;
 var T_B2_END = K_S3_BASE.t - 0.35;
 var T_B3_END = K_S4_BASE.t - 0.35;
 var T_B4_END = K_S5_BASE.t - 0.35;
-var T_B5_END = 163.5;
+var T_B5_END = 144.0;
 
 var papanClamp = function(v, a, b) {
   return v < a ? a : v > b ? b : v;
@@ -680,13 +677,13 @@ var papanTulisDetail = function(c, teks, x, y, t, tMulai, durasi, opsi) {
 
 // IDE 1 · BUKA SOAL (92 x 97) — dikendalikan langsung oleh timestamp kata.js
 var papanIde1 = function(c, t) {
-  papanTulisDetail(c, 'KALI CEPAT', W * 0.5, 225, t, T_INTRO + 0.5, 2.0, {
+  papanTulisDetail(c, 'KALI CEPAT', W * 0.5, 225, t, 0.5, 2.0, {
     ukuran: 108,
     warna: PAPAN_PAL.biru,
     align: 'center'
   });
 
-  papanGarisMerah(c, W * 0.5 - 230, 292, W * 0.5 + 230, 292, (t - (T_INTRO + 2.6)) / 1.1);
+  papanGarisMerah(c, W * 0.5 - 230, 292, W * 0.5 + 230, 292, (t - 2.6) / 1.1);
 
   papanStabilo(c, W * 0.5 + 285, 620, 150, 175, (t - (K_92x97.e - 0.3)) / 1.0, -0.06);
 
@@ -1000,12 +997,17 @@ var papanRenderDenganHapus = function(c, drawFn, t, tMulai, tSelesai, tHapusMula
   }
 };
 
-// ===== INTRO KLEBET (prepend 8 detik) =====
-// Diambil dari proyek intro-klebet. Timing internal 0..8, di-offset oleh T_INTRO.
-var klebetCv = document.createElement('canvas');
-klebetCv.width = W;
-klebetCv.height = H;
+function frame(t) {
+  if (typeof SCENE !== 'undefined' && SCENE && typeof SCENE.frame === 'function') {
+    SCENE.frame(t);
+  }
+}
+
+//@INTRO-MULAI intro-klebet (dur 8.0s)
+var T_INTRO = 8;
+var klebetCv = kanvas(W, H, $('#stage'));
 var klebetCtx = klebetCv.getContext('2d');
+
 
 var KLEBET_FONT_UTAMA = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 var KLEBET_FONT_MONO  = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace";
@@ -1686,9 +1688,10 @@ var klebetVignette = function(c, t) {
     c.fillRect(0, 0, W, H);
   }
 };
+//@INTRO-SELESAI
 
 var SCENE = {
-  dur: 163.5,
+  dur: 170.5,
   sub: {
     gaya: 'polos',
     font: '700 44px system-ui, -apple-system, sans-serif',
@@ -1699,7 +1702,7 @@ var SCENE = {
     y: () => ({ x: W * 0.5, y: H * 0.89 })
   },
   peristiwa: [
-    { ev: 1,  t: 0.5,                     sfx: 'pencil' },
+    { ev: 1,  t: 8.5,                     sfx: 'pencil' },
     { ev: 2,  t: K_92x97.e,               sfx: 'pop' },
     { ev: 3,  t: T_B1_END - 1.5,          sfx: 'swipe' },
     { ev: 4,  t: K_S2_L1.t,               sfx: 'pencil' },
@@ -1714,20 +1717,22 @@ var SCENE = {
     { ev: 13, t: K_S5_CTA.t,              sfx: 'pop' }
   ],
   audio: { vo: [
-    { src: 'assets/audio/vo-intro.mp3', at: 0.000, teks: 'Halo, gua Klebet, seorang content creator sekaligus software engineer. Langsung aja kita mulai pembahasannya!' },
-    { src: 'assets/audio/vo-01.mp3', at: 8.000, teks: 'Pernah nggak lo ngitung perkalian angka yang deket seratus kayak sembilan puluh dua kali sembilan puluh tujuh? Kalau dihitung manual pakai cara bersusun biasa, lumayan makan waktu dan rawan banget bikin lo ketuker angka. Padahal ada trik cepatnya lho, namanya metode kekurangan dari seratus alias Nikhilam. Kelihatan gede angkanya, tapi polanya super simpel. Perhatiin pelan-pelan ya cara kerjanya.' },
-    { src: 'assets/audio/vo-02.mp3', at: 31.208, teks: 'Caranya gampang banget, kita bedah pelan-pelan mulai dari selisihnya dari seratus. Pertama, seratus kurang sembilan puluh dua itu delapan. Kedua, seratus kurang sembilan puluh tujuh itu tiga. Nah, sekarang kita jumlahin selisihnya pelan-pelan: delapan tambah tiga sama dengan sebelas. Dari sebelas ini, kita cari dua digit depan: seratus kurang sebelas hasilnya delapan puluh sembilan. Lalu kita cari dua digit belakang: kalikan selisihnya, delapan kali tiga sama dengan dua puluh empat. Terakhir, kita gabungin pelan-pelan: delapan puluh sembilan di depan dan dua puluh empat di belakang, jadinya delapan ribu sembilan ratus dua puluh empat. Nah, gampang banget kan? Jadi kuncinya cuma selisih, jumlahkan, lalu gabung depan belakang. Yuk kita tes di soal berikutnya!' },
-    { src: 'assets/audio/vo-03.mp3', at: 80.936, teks: 'Sekarang kita cobain pelan-pelan ke soal kedua, sembilan puluh empat kali sembilan puluh lima. Selisihnya enam dan lima, kita jumlahin dulu: enam tambah lima sama dengan sebelas. Hitung bagian depannya: seratus kurang sebelas dapat delapan puluh sembilan. Lalu hitung bagian belakangnya: enam kali lima hasilnya tiga puluh. Kita tulis pelan-pelan hasilnya: delapan ribu sembilan ratus tiga puluh. Kelihatan kan, polanya sama persis kayak soal pertama?' },
-    { src: 'assets/audio/vo-04.mp3', at: 109.904, teks: 'Nah, sekarang giliran lo nih cobain soal ketiga: sembilan puluh sembilan kali sembilan puluh dua. Gue kasih waktu lebih lama biar lo bisa ngitung dengan santai. Petunjuk selisihnya cuma dua baris: seratus kurang sembilan puluh sembilan itu satu, dan seratus kurang sembilan puluh dua itu delapan. Coba hitung sendiri dua digit depan sama dua digit belakangnya di kotak tanda tanya itu, lalu tulis jawaban lo di kolom komentar ya!' },
-    { src: 'assets/audio/vo-05.mp3', at: 134.120, teks: 'Biar makin nempel dan nggak gampang lupa, kita ulangi pelan-pelan tiga langkah utamanya. Langkah pertama: cari selisih tiap angka dari seratus. Langkah kedua: jumlahkan selisihnya. Langkah ketiga: seratus kurang jumlah buat bagian depan, lalu kali selisih buat bagian belakang. Gimana, jauh lebih gampang dan terarah kan triknya? Kalau lo suka konten hitung cepat kayak gini, ikutin terus akun ini buat trik matematika seru lainnya!' }
+    
+    {src:'assets/audio/vo-00-intro.mp3', at: 0, teks:''}, //@INTRO-AUDIO
+{ src: 'assets/audio/vo-00-intro.mp3', at: 0, teks: 'Halo, gua Klebet, seorang content creator sekaligus software engineer. Langsung aja kita mulai pembahasannya!' },
+    { src: 'assets/audio/vo-01.mp3', at: 8.112, teks: 'Pernah nggak lo ngitung perkalian angka yang deket seratus kayak sembilan puluh dua kali sembilan puluh tujuh? Kalau dihitung manual pakai cara bersusun biasa, lumayan makan waktu dan rawan banget bikin lo ketuker angka. Padahal ada trik cepatnya lho, namanya metode kekurangan dari seratus alias Nikhilam. Kelihatan gede angkanya, tapi polanya super simpel. Perhatiin pelan-pelan ya cara kerjanya.' },
+    { src: 'assets/audio/vo-02.mp3', at: 31.32, teks: 'Caranya gampang banget, kita bedah pelan-pelan mulai dari selisihnya dari seratus. Pertama, seratus kurang sembilan puluh dua itu delapan. Kedua, seratus kurang sembilan puluh tujuh itu tiga. Nah, sekarang kita jumlahin selisihnya pelan-pelan: delapan tambah tiga sama dengan sebelas. Dari sebelas ini, kita cari dua digit depan: seratus kurang sebelas hasilnya delapan puluh sembilan. Lalu kita cari dua digit belakang: kalikan selisihnya, delapan kali tiga sama dengan dua puluh empat. Terakhir, kita gabungin pelan-pelan: delapan puluh sembilan di depan dan dua puluh empat di belakang, jadinya delapan ribu sembilan ratus dua puluh empat. Nah, gampang banget kan? Jadi kuncinya cuma selisih, jumlahkan, lalu gabung depan belakang. Yuk kita tes di soal berikutnya!' },
+    { src: 'assets/audio/vo-03.mp3', at: 81.048, teks: 'Sekarang kita cobain pelan-pelan ke soal kedua, sembilan puluh empat kali sembilan puluh lima. Selisihnya enam dan lima, kita jumlahin dulu: enam tambah lima sama dengan sebelas. Hitung bagian depannya: seratus kurang sebelas dapat delapan puluh sembilan. Lalu hitung bagian belakangnya: enam kali lima hasilnya tiga puluh. Kita tulis pelan-pelan hasilnya: delapan ribu sembilan ratus tiga puluh. Kelihatan kan, polanya sama persis kayak soal pertama?' },
+    { src: 'assets/audio/vo-04.mp3', at: 110.016, teks: 'Nah, sekarang giliran lo nih cobain soal ketiga: sembilan puluh sembilan kali sembilan puluh dua. Gue kasih waktu lebih lama biar lo bisa ngitung dengan santai. Petunjuk selisihnya cuma dua baris: seratus kurang sembilan puluh sembilan itu satu, dan seratus kurang sembilan puluh dua itu delapan. Coba hitung sendiri dua digit depan sama dua digit belakangnya di kotak tanda tanya itu, lalu tulis jawaban lo di kolom komentar ya!' },
+    { src: 'assets/audio/vo-05.mp3', at: 134.232, teks: 'Biar makin nempel dan nggak gampang lupa, kita ulangi pelan-pelan tiga langkah utamanya. Langkah pertama: cari selisih tiap angka dari seratus. Langkah kedua: jumlahkan selisihnya. Langkah ketiga: seratus kurang jumlah buat bagian depan, lalu kali selisih buat bagian belakang. Gimana, jauh lebih gampang dan terarah kan triknya? Kalau lo suka konten hitung cepat kayak gini, ikutin terus akun ini buat trik matematika seru lainnya!' }
   ], sfx: [], music: null },
   build(tl) {
-    tl.to({}, { duration: 163.5, ease: 'none' }, 0);
+    tl.to({}, { duration: 162.5, ease: 'none' }, 0);
+    this.frame(0);
   },
   frame(t) {
-    // ---- Segmen intro Klebet (0 .. T_INTRO) ----
     if (t < T_INTRO) {
-      papanCtx.clearRect(0, 0, W, H);
+      if (klebetCv.style.visibility === 'hidden') klebetCv.style.visibility = 'visible';
       klebetCtx.clearRect(0, 0, W, H);
       klebetLatar(klebetCtx, t);
       klebetAvatar(klebetCtx, W * 0.5, H * 0.23, t);
@@ -1735,10 +1740,16 @@ var SCENE = {
       klebetKartu(klebetCtx, t);
       klebetTerminal(klebetCtx, t);
       klebetVignette(klebetCtx, t);
+      papanCtx.setTransform(1, 0, 0, 1, 0, 0);
+      papanCtx.clearRect(0, 0, W, H);
       papanCtx.drawImage(klebetCv, 0, 0);
       return;
     }
-
+    // intro selesai: canvas intro WAJIB disembunyikan. klebetCv ditambahkan
+    // ke #stage SESUDAH papanCv, jadi tanpa z-index dia menumpuk di atas dan
+    // menutupi frame proyek selamanya (frame proyek tergambar tapi tak terlihat).
+    if (klebetCv.style.visibility !== 'hidden') klebetCv.style.visibility = 'hidden';
+    t = t - T_INTRO;
     papanCtx.clearRect(0, 0, W, H);
 
     var idxAktif = t < T_B1_END ? 0 : t < T_B2_END ? 1 : t < T_B3_END ? 2 : t < T_B4_END ? 3 : 4;
