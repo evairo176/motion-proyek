@@ -1,0 +1,632 @@
+<!--@TITLE Kenapa Pesawat Tidak Terbang Lurus di Atas Samudra Pasifik? · Kisah Ilmu-->
+<!--@RASIO 9:16-->
+<!--@HEAD-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@500;600;700&display=swap">
+<style>
+#stage{background:#082233}
+#babLabel{position:absolute;z-index:58;visibility:hidden;color:#FFFFFF;font:800 54px/1.05 'Montserrat',sans-serif;letter-spacing:-.01em;
+  text-shadow:0 4px 0 rgba(2,20,32,.35)}
+#babLabel small{display:block;font:600 28px/1.2 'Poppins',sans-serif;letter-spacing:.03em;margin-top:6px;color:#D4A373}
+#kartuFakta{position:absolute;left:0;width:100%;text-align:center;z-index:55;visibility:hidden;pointer-events:none}
+#kertasFakta{display:inline-block;position:relative;padding:24px 48px 28px;background:#E9DCC0;color:#21404E;
+  clip-path:polygon(0 8%,4% 0,11% 6%,19% 1%,27% 7%,36% 0,45% 6%,54% 1%,63% 7%,72% 0,81% 6%,90% 1%,100% 7%,98% 52%,100% 93%,92% 100%,83% 94%,74% 100%,65% 95%,56% 100%,47% 94%,38% 100%,29% 95%,20% 100%,11% 94%,3% 100%,0 92%,2% 48%);
+  transform:rotate(-1.8deg);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+#faktaTeks{display:inline-block;font:700 44px/1.2 'Poppins',sans-serif;white-space:nowrap}
+#pilInfo{position:absolute;left:0;width:100%;text-align:center;z-index:56;visibility:hidden}
+#pilInfo span{display:inline-block;font:700 36px/1 'Poppins',sans-serif;color:#fff;padding:16px 34px;border-radius:999px;background:#2F7D7A;
+  box-shadow:0 6px 0 rgba(0,0,0,.22)}
+.muatFont{position:absolute;left:-9999px;top:0}
+</style>
+<!--@BODY-->
+<div id="babLabel">RUTE PASIFIK<small>Tokyo → Los Angeles</small></div>
+<div id="kartuFakta"><div id="kertasFakta"><span id="faktaTeks">Great Circle = Rute Terpendek</span></div></div>
+<div id="pilInfo"><span>ETOPS · Radius Bandara Darurat</span></div>
+<div class="muatFont" style="font:800 20px Montserrat">a</div><div class="muatFont" style="font:700 20px Poppins">a</div><div class="muatFont" style="font:600 20px Poppins">a</div>
+<!--@SCRIPT-->
+/* =====================================================================================
+   PROYEK: Kenapa Pesawat Tidak Terbang Lurus di Atas Samudra Pasifik?
+   Gaya: Kisah Ilmu (varian laut-purba + lab-malam atmosfer) · 16 Scene · 180 dtk (+2 dtk Pembuka)
+   ===================================================================================== */
+
+const P = {
+  langit:['#0D3550','#1B5A73','#3B8A8F'],
+  malam:['#121833','#1C2550','#2E3B70'],
+  laut:'#144E68', lautDalam:'#0B3247',
+  daratan:'#597A5E', daratanTerang:'#729473', pasir:'#D4A373',
+  merah:'#E05A47', hijau:'#4CC38A', emas:'#F9C54D', teal:'#2F7D7A',
+  putih:'#FFFFFF', tinta:'#21404E', kertas:'#E9DCC0',
+  kulit:'#F0C8A0', jas:'#D4A373', jasG:'#B98A5E', celana:'#2A3D4A', rambut:'#3A2E28', sepatu:'#233038',
+  vin:'rgba(2,20,32,.42)'
+};
+
+/* Jadwal 16 Scene (0 .. 180 dtk) */
+const S_TIME = [
+  [0, 10],    // S1: Hook Visual Monitor Kabin
+  [10, 22],   // S2: Perbandingan Rute Lurus vs Melengkung
+  [22, 35],   // S3: Pertanyaan Bahan Bakar & Waktu
+  [35, 48],   // S4: Proyeksi Mercator (Kulit Bola ke Kertas)
+  [48, 60],   // S5: Distorsi Ukuran Kutub (Greenland vs Afrika)
+  [60, 73],   // S6: Morphing Peta 2D ke Globe 3D
+  [73, 85],   // S7: Sudut Pandang Kutub Utara (Great Circle)
+  [85, 97],   // S8: Gurun Air Pasifik Tengah
+  [97, 110],  // S9: Simulasi Darurat Mesin di Tengah Laut
+  [110, 120], // S10: Lingkaran Radar ETOPS
+  [120, 130], // S11: Pendaratan Darurat Aman di Alaska
+  [130, 142], // S12: Sungai Angin Jet Stream 10 km
+  [142, 152], // S13: Dorongan Kecepatan Barat -> Timur
+  [152, 162], // S14: Rute Balik Menghindari Angin Timur -> Barat
+  [162, 172], // S15: Rekap 3 Faktor Utama
+  [172, 180]  // S16: Outro Globe Emas
+];
+
+const cv = kanvas(W, H);
+cv.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px`;
+$('#stage').prepend(cv);
+const X = cv.getContext('2d'), PI = Math.PI;
+
+function bulat(c, x, y, r) { c.beginPath(); c.arc(x, y, Math.max(.1, r), 0, PI * 2); }
+function elips(c, x, y, rx, ry, a = 0) { c.beginPath(); c.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), a, 0, PI * 2); }
+function pendar(c, x, y, r, warna, a = 1) {
+  if (a <= 0 || r <= 0) return;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, warna); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.globalAlpha = a; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore();
+}
+function kilau(c, x, y, r, a, w = '#FFFFFF') {
+  if (a <= 0) return;
+  c.save(); c.globalAlpha = a; c.fillStyle = w; c.beginPath();
+  for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * .2 : r, an = i * PI / 4; c.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); }
+  c.closePath(); c.fill(); c.restore();
+}
+function pil(c, x, y, teks, warna, fs) {
+  c.save(); c.font = `700 ${fs}px 'Poppins',sans-serif`;
+  const w = c.measureText(teks).width + fs * 1.3, h = fs * 1.65;
+  c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.roundRect(x - w / 2, y - h / 2 + 5, w, h, h / 2); c.fill();
+  c.fillStyle = warna; c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.fill();
+  c.fillStyle = '#FFFFFF'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(teks, x, y + fs * .04); c.restore();
+}
+
+/* Ikon Pesawat Vektor Datar (tanpa garis luar, gaya Kisah Ilmu) */
+function pesawat(c, x, y, s, rot, darurat = 0, t = 0) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+  /* bayangan lembut */
+  c.fillStyle = 'rgba(0,0,0,.22)';
+  elips(c, 4, 18, 52, 12); c.fill();
+  /* sayap utama */
+  c.fillStyle = '#CBD8E6';
+  c.beginPath(); c.moveTo(8, 0); c.lineTo(-22, -68); c.lineTo(-36, -68); c.lineTo(-14, 0);
+  c.lineTo(-36, 68); c.lineTo(-22, 68); c.closePath(); c.fill();
+  /* mesin ganda di sayap */
+  c.fillStyle = '#8FA3B8';
+  c.beginPath(); c.roundRect(-12, -36, 22, 12, 6); c.fill();
+  c.beginPath(); c.roundRect(-12, 24, 22, 12, 6); c.fill();
+  if (darurat > 0) {
+    const kedip = 0.5 + 0.5 * Math.sin(t * 18);
+    pendar(c, -2, -30, 34 * kedip, 'rgba(255,80,60,.85)', 1);
+    c.fillStyle = P.merah; bulat(c, -2, -30, 8); c.fill();
+    /* asap tipis */
+    c.fillStyle = 'rgba(255,255,255,.35)';
+    for (let i = 1; i <= 4; i++) {
+      const ox = -14 - i * 16 - ((t * 40) % 16);
+      const oy = -30 + Math.sin(t * 6 + i) * 5;
+      bulat(c, ox, oy, 4 + i * 2.5); c.fill();
+    }
+  }
+  /* ekor */
+  c.fillStyle = '#9EB3C8';
+  c.beginPath(); c.moveTo(-42, 0); c.lineTo(-58, -26); c.lineTo(-66, -26); c.lineTo(-54, 0);
+  c.lineTo(-66, 26); c.lineTo(-58, 26); c.closePath(); c.fill();
+  /* badan pesawat */
+  c.fillStyle = '#FFFFFF';
+  c.beginPath(); c.moveTo(64, 0); c.quadraticCurveTo(64, -13, 24, -13);
+  c.lineTo(-52, -10); c.quadraticCurveTo(-64, 0, -52, 10);
+  c.lineTo(24, 13); c.quadraticCurveTo(64, 13, 64, 0); c.fill();
+  /* kaca kokpit */
+  c.fillStyle = '#1B5A73';
+  c.beginPath(); c.moveTo(48, -5); c.quadraticCurveTo(56, 0, 48, 5); c.lineTo(38, 7); c.lineTo(38, -7); c.closePath(); c.fill();
+  c.restore();
+}
+
+/* Tokoh Pilot/Narator Chibi sederhana untuk momen penjelas */
+function chibiNarator(c, x, y, s, t, arah = 1, kaget = false) {
+  c.save(); c.translate(x, y); c.scale(s * arah, s);
+  const napas = Math.sin(t * 2.8) * 2;
+  c.fillStyle = 'rgba(0,0,0,.22)'; elips(c, 0, 0, 56, 10); c.fill();
+  /* kaki */
+  c.strokeStyle = P.celana; c.lineWidth = 18; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-16, -50); c.lineTo(-18, -10); c.stroke();
+  c.beginPath(); c.moveTo(16, -50); c.lineTo(18, -10); c.stroke();
+  c.fillStyle = P.sepatu; elips(c, -14, -6, 16, 9); c.fill(); elips(c, 22, -6, 16, 9); c.fill();
+  c.translate(0, napas * .4);
+  /* badan */
+  c.fillStyle = P.jas;
+  c.beginPath(); c.roundRect(-36, -146, 72, 98, 24); c.fill();
+  c.fillStyle = 'rgba(20,10,30,.15)'; c.fillRect(6, -146, 30, 98);
+  /* lengan menunjuk */
+  c.strokeStyle = P.jas; c.lineWidth = 18;
+  c.beginPath(); c.moveTo(32, -124); c.quadraticCurveTo(68, -140, 86, -168 + Math.sin(t * 4) * 6); c.stroke();
+  c.fillStyle = P.kulit; bulat(c, 86, -168 + Math.sin(t * 4) * 6, 12); c.fill();
+  /* kepala besar */
+  c.translate(0, -228);
+  c.fillStyle = P.kulit; bulat(c, 0, 0, 84); c.fill();
+  c.fillStyle = P.rambut;
+  c.beginPath(); c.arc(0, -10, 86, PI * 1.05, PI * 1.95); c.quadraticCurveTo(30, -52, 0, -45); c.quadraticCurveTo(-35, -58, -66, -32); c.closePath(); c.fill();
+  /* mata titik */
+  const kd = ((t + .5) % 3.5) < .12;
+  c.fillStyle = '#2A1E22';
+  for (const ex of [-24, 28]) {
+    if (kd) { c.fillRect(ex - 8, 6, 16, 4); }
+    else if (kaget) { c.fillStyle = '#fff'; bulat(c, ex, 8, 11); c.fill(); c.fillStyle = '#2A1E22'; bulat(c, ex, 8, 5); c.fill(); }
+    else { bulat(c, ex, 8, 7.5); c.fill(); }
+  }
+  c.fillStyle = 'rgba(255,105,105,.3)'; elips(c, -44, 30, 12, 6); c.fill(); elips(c, 48, 30, 12, 6); c.fill();
+  c.strokeStyle = '#2A1E22'; c.lineWidth = 4; c.beginPath(); c.arc(4, 32, 8, .2 * PI, .8 * PI); c.stroke();
+  c.restore();
+}
+
+/* Gambar Peta Pasifik Datar (Mercator) */
+function gambarPetaDatar(c, x0, y0, w, h, regangKutub = 1) {
+  c.save(); c.translate(x0, y0);
+  /* laut */
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#1B5A73'); g.addColorStop(.5, '#144E68'); g.addColorStop(1, '#0D3550');
+  c.fillStyle = g; c.beginPath(); c.roundRect(0, 0, w, h, 28); c.fill();
+  /* grid lintang bujur */
+  c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 2;
+  for (let i = 1; i < 6; i++) {
+    c.beginPath(); c.moveTo((w / 6) * i, 0); c.lineTo((w / 6) * i, h); c.stroke();
+    c.beginPath(); c.moveTo(0, (h / 6) * i); c.lineTo(w, (h / 6) * i); c.stroke();
+  }
+  /* Asia Timur & Jepang (kiri) */
+  c.fillStyle = P.daratan;
+  c.beginPath(); c.moveTo(0, h * .18); c.quadraticCurveTo(w * .24, h * .22, w * .22, h * .48);
+  c.quadraticCurveTo(w * .16, h * .72, 0, h * .78); c.closePath(); c.fill();
+  /* Jepang */
+  c.fillStyle = P.daratanTerang;
+  elips(c, w * .26, h * .44, 14, 42, .4); c.fill();
+  /* Rusia Timur & Alaska + Kepulauan Aleutian (atas melengkung) */
+  c.fillStyle = P.daratan;
+  const tinggiKutub = h * .16 * regangKutub;
+  c.beginPath(); c.moveTo(w * .15, h * .16);
+  c.quadraticCurveTo(w * .48, h * .06 - (regangKutub - 1) * 40, w * .82, h * .15);
+  c.lineTo(w * .85, h * .24);
+  c.quadraticCurveTo(w * .5, h * .18, w * .2, h * .24); c.closePath(); c.fill();
+  /* Kepulauan Aleutian (titik-titik darurat) */
+  c.fillStyle = P.pasir;
+  for (let i = 0; i < 6; i++) {
+    bulat(c, w * (.34 + i * .06), h * (.25 - Math.sin((i / 5) * PI) * .04), 6); c.fill();
+  }
+  /* Amerika Utara (kanan) */
+  c.fillStyle = P.daratan;
+  c.beginPath(); c.moveTo(w, h * .14); c.lineTo(w * .74, h * .16);
+  c.quadraticCurveTo(w * .72, h * .45, w * .86, h * .76);
+  c.lineTo(w, h * .8); c.closePath(); c.fill();
+  /* Pulau Hawaii kecil di tengah bawah */
+  c.fillStyle = P.pasir;
+  bulat(c, w * .52, h * .64, 7); c.fill(); bulat(c, w * .54, h * .65, 5); c.fill();
+  c.restore();
+}
+
+/* Titik koordinat kota di peta datar (x0=60, y0=460, w=960, h=760) */
+const PETA = { x: 60, y: 460, w: 960, h: 760 };
+const KOTA = {
+  tokyo: { x: PETA.x + PETA.w * .25, y: PETA.y + PETA.h * .46, nama: 'TOKYO' },
+  la:    { x: PETA.x + PETA.w * .79, y: PETA.y + PETA.h * .48, nama: 'LOS ANGELES' },
+  alaska:{ x: PETA.x + PETA.w * .58, y: PETA.y + PETA.h * .19, nama: 'ALASKA' }
+};
+
+function titikKurvaKuadrat(p0, p1, p2, u) {
+  const m = 1 - u;
+  return {
+    x: m * m * p0.x + 2 * m * u * p1.x + u * u * p2.x,
+    y: m * m * p0.y + 2 * m * u * p1.y + u * u * p2.y
+  };
+}
+
+/* Globe 3D Vektor (Bumi Bulat + Great Circle) */
+function gambarGlobe(c, cx, cy, R, rotKutub = 0, progressRute = 1, t = 0) {
+  c.save();
+  pendar(c, cx, cy, R * 1.65, 'rgba(76,195,138,.28)', 1);
+  /* lingkaran laut */
+  const g = c.createRadialGradient(cx - R * .3, cy - R * .3, R * .1, cx, cy, R);
+  g.addColorStop(0, '#2B7A9B'); g.addColorStop(1, '#0D3550');
+  c.fillStyle = g; bulat(c, cx, cy, R); c.fill();
+
+  c.save(); bulat(c, cx, cy, R); c.clip();
+  /* grid lintang konsentris saat dilihat dari kutub */
+  c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 2;
+  for (let r = R * .28; r < R; r += R * .26) {
+    bulat(c, cx, cy - R * .18 * (1 - rotKutub), r); c.stroke();
+  }
+  /* Kutub Utara (es putih) */
+  const kutubY = cy + lerp(R * -.55, 0, rotKutub);
+  c.fillStyle = 'rgba(235,248,255,.88)';
+  elips(c, cx, kutubY, R * .24, R * (.12 + .12 * rotKutub)); c.fill();
+
+  /* Benua Asia (kiri) & Amerika (kanan) melingkari Kutub Utara */
+  c.fillStyle = P.daratan;
+  /* Asia */
+  c.beginPath();
+  c.ellipse(cx - R * .48, kutubY + R * .22, R * .38, R * .26, -.35, 0, PI * 2); c.fill();
+  /* Amerika Utara */
+  c.beginPath();
+  c.ellipse(cx + R * .48, kutubY + R * .22, R * .38, R * .26, .35, 0, PI * 2); c.fill();
+  /* Jembatan Alaska / Bering di atas */
+  c.fillStyle = P.daratanTerang;
+  c.beginPath();
+  c.ellipse(cx, kutubY - R * .26, R * .34, R * .12, 0, 0, PI * 2); c.fill();
+
+  /* Bayangan lengkung bola 3D */
+  c.fillStyle = 'rgba(4,16,28,.24)';
+  bulat(c, cx + R * .34, cy + R * .28, R * 1.02); c.fill();
+  c.restore();
+
+  /* Rute Great Circle: saat rotKutub=0 tampak melengkung, saat rotKutub=1 tampak LURUS dari atas kutub! */
+  const pA = { x: cx - R * .54, y: kutubY + R * .18 };
+  const pB = { x: cx + R * .54, y: kutubY + R * .18 };
+  const ctrl = { x: cx, y: lerp(kutubY - R * .52, kutubY + R * .18, rotKutub) };
+
+  c.strokeStyle = P.hijau; c.lineWidth = 8; c.lineCap = 'round';
+  c.beginPath();
+  const steps = 40;
+  for (let i = 0; i <= steps * progressRute; i++) {
+    const pt = titikKurvaKuadrat(pA, ctrl, pB, i / steps);
+    if (i === 0) c.moveTo(pt.x, pt.y); else c.lineTo(pt.x, pt.y);
+  }
+  c.stroke();
+
+  /* Pin Tokyo & LA */
+  c.fillStyle = P.emas;
+  bulat(c, pA.x, pA.y, 11); c.fill();
+  bulat(c, pB.x, pB.y, 11); c.fill();
+
+  /* Pesawat bergerak di jalur */
+  if (progressRute > 0.05) {
+    const u = Math.min(1, progressRute);
+    const pos = titikKurvaKuadrat(pA, ctrl, pB, u);
+    const posNext = titikKurvaKuadrat(pA, ctrl, pB, Math.min(1, u + 0.02));
+    const ang = Math.atan2(posNext.y - pos.y, posNext.x - pos.x);
+    pesawat(c, pos.x, pos.y, .42, ang, 0, t);
+  }
+  c.restore();
+}
+
+function vinyet(c) {
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  const g = c.createRadialGradient(W / 2, H * .5, W * .35, W / 2, H * .5, H * .75);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, P.vin);
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+}
+
+/* =====================================================================================
+   KONFIGURASI SCENE & SUBTITLE
+   ===================================================================================== */
+const SCENE = {
+  puncak: {"ev": 12, "t": 132.2, "kata": "alasan", "ket": "Alasan ketiga adalah memanfaatkan jalan tol gratis di langit. Di ketin"},
+  peristiwa: [{"ev": 1, "t": 2.2, "kata": "pernah", "ket": "Pernah memperhatikan layar peta di depan kursimu saat naik pesawat jar"}, {"ev": 2, "t": 12.2, "kata": "bukannya", "ket": "Bukannya menarik garis lurus memotong tengah Samudra Pasifik, pilot ju"}, {"ev": 3, "t": 24.2, "kata": "sekilas", "ket": "Sekilas rute memutar ini terlihat seperti pemborosan bahan bakar dan w"}, {"ev": 4, "t": 37.2, "kata": "rahasia", "ket": "Rahasia pertama ada pada peta yang kita lihat. Peta dunia standar meng"}, {"ev": 5, "t": 50.2, "kata": "akibat", "ket": "Akibat peregangan ini, wilayah di dekat kutub mengalami distorsi visua"}, {"ev": 6, "t": 62.2, "kata": "karena", "ket": "Karena bumi itu bulat, menarik garis lurus di atas kertas datar sama s"}, {"ev": 7, "t": 75.2, "kata": "dalam", "ket": "Dalam navigasi, jalur terpendek di permukaan bola disebut Great Circle"}, {"ev": 8, "t": 87.2, "kata": "alasan", "ket": "Alasan kedua menyangkut nyawa dan keselamatan. Bagian tengah Samudra P"}, {"ev": 9, "t": 99.2, "kata": "bayangkan", "ket": "Bayangkan jika pesawat terbang lurus di tengah samudra lalu mengalami "}, {"ev": 10, "t": 112.2, "kata": "karena", "ket": "Karena itu ada aturan penerbangan bernama ETOPS. Pesawat bermesin gand"}, {"ev": 11, "t": 122.2, "kata": "dengan", "ket": "Dengan menyusuri lengkungan utara, pesawat selalu dekat dengan daratan"}, {"ev": 12, "t": 132.2, "kata": "alasan", "ket": "Alasan ketiga adalah memanfaatkan jalan tol gratis di langit. Di ketin"}, {"ev": 13, "t": 144.2, "kata": "saat", "ket": "Saat terbang dari barat ke timur, pilot sengaja mengarahkan pesawat ke"}, {"ev": 14, "t": 154.2, "kata": "sebaliknya", "ket": "Sebaliknya, saat terbang pulang ke arah barat, pilot akan sedikit meng"}, {"ev": 15, "t": 164.2, "kata": "jadi", "ket": "Jadi, garis melengkung di layar monitor pesawat bukanlah rute memutar,"}, {"ev": 16, "t": 174.2, "kata": "lain", "ket": "Lain kali kamu melihat jalur aneh di peta penerbangan, kamu sudah tahu"}],
+  dur: 180,
+  sub: {
+    gaya: 'polos',
+    font: `800 58px 'Montserrat'`,
+    warna: '#FFFFFF',
+    aksen: P.emas,
+    kunci: ['pasifik,', 'utara,', 'terbalik:', 'mercator', 'distorsi', 'bulat,', 'great', 'circle.', 'keselamatan.', 'etops.', 'daratan', 'jet', 'stream.', 'avtur.', 'barat,', 'jenius'],
+    maks: 4,
+    y: () => ({ x: W / 2, y: H * .79 })
+  },
+  audio: { vo: [], sfx: [], music: null },
+  muat() {
+    return Promise.all([
+      document.fonts.load("800 40px Montserrat"),
+      document.fonts.load("700 40px Poppins"),
+      document.fonts.load("600 40px Poppins")
+    ]);
+  },
+  build(tl) {
+    const B = $('#babLabel');
+    B.style.left = '72px'; B.style.top = '190px';
+    tl.set(B, { autoAlpha: 1, clipPath: 'inset(0 100% 0 0)' }, 0.4);
+    tl.to(B, { clipPath: 'inset(0 0% 0 0)', duration: .45, ease: 'power3.out' }, 0.4);
+
+    const KF = $('#kartuFakta'), KRT = $('#kertasFakta');
+    KF.style.top = '1260px';
+    tl.set(KF, { autoAlpha: 1 }, 74);
+    tl.fromTo(KRT, { scale: 0, rotate: -10 }, { scale: 1, rotate: -1.8, duration: .45, ease: 'back.out(2)' }, 74);
+    tl.to(KF, { autoAlpha: 0, duration: .3 }, 84.5);
+
+    const PI_EL = $('#pilInfo');
+    PI_EL.style.top = '360px';
+    tl.set(PI_EL, { autoAlpha: 1 }, 111);
+    tl.fromTo($('#pilInfo span'), { scale: 0 }, { scale: 1, duration: .45, ease: 'back.out(2)' }, 111);
+    tl.to(PI_EL, { autoAlpha: 0, duration: .3 }, 129.5);
+  },
+  frame(t) {
+    const c = X;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, W, H);
+
+    /* Latar gradien dinamis (berubah ke atmosfer gelap pada Bab 4: t = 130..162) */
+    const malamK = seg(t, 129.5, 131) * (1 - seg(t, 161.5, 163));
+    const bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, malamK > .5 ? P.malam[0] : P.langit[0]);
+    bg.addColorStop(.55, malamK > .5 ? P.malam[1] : P.langit[1]);
+    bg.addColorStop(1, malamK > .5 ? P.malam[2] : P.langit[2]);
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+
+    /* Update teks bab di kiri atas secara deterministik */
+    const B = $('#babLabel');
+    let babKey = 1, babHTML = 'RUTE PASIFIK<small>Tokyo → Los Angeles</small>';
+    if (t >= 35 && t < 85) { babKey = 2; babHTML = 'PROYEKSI PETA<small>Bumi Bulat vs Kertas Datar</small>'; }
+    else if (t >= 85 && t < 130) { babKey = 3; babHTML = 'ATURAN ETOPS<small>Keselamatan & Bandara Darurat</small>'; }
+    else if (t >= 130 && t < 162) { babKey = 4; babHTML = 'JET STREAM<small>Arus Angin Ketinggian 10 KM</small>'; }
+    else if (t >= 162) { babKey = 5; babHTML = 'KESIMPULAN<small>Fisika & Navigasi Penerbangan</small>'; }
+    if (B._k !== babKey) { B.innerHTML = babHTML; B._k = babKey; }
+
+    /* =========================================================================
+       BAGIAN 1 (0 - 35s): HOOK MONITOR KABIN & PERBANDINGAN RUTE
+       ========================================================================= */
+    if (t < 35) {
+      const panX = Math.sin(t * .4) * 16;
+      /* Bingkai monitor kursi pesawat di Scene 1 (0..10s) memudar ke peta penuh di Scene 2 */
+      const bingkaiA = 1 - seg(t, 9.5, 10.5);
+      if (bingkaiA > 0) {
+        c.save(); c.globalAlpha = bingkaiA;
+        c.fillStyle = '#0B1926'; c.beginPath(); c.roundRect(28, 420, W - 56, 840, 44); c.fill();
+        c.fillStyle = '#1E364D'; bulat(c, W / 2, 1235, 14); c.fill();
+        c.restore();
+      }
+
+      gambarPetaDatar(c, PETA.x + panX * .3, PETA.y, PETA.w, PETA.h, 1);
+
+      /* Titik Tokyo & LA */
+      c.fillStyle = P.emas;
+      bulat(c, KOTA.tokyo.x, KOTA.tokyo.y, 12); c.fill();
+      bulat(c, KOTA.la.x, KOTA.la.y, 12); c.fill();
+      pil(c, KOTA.tokyo.x, KOTA.tokyo.y + 44, 'TOKYO', P.teal, 26);
+      pil(c, KOTA.la.x, KOTA.la.y + 44, 'LOS ANGELES', P.teal, 26);
+
+      /* Rute Hijau Melengkung ke Utara (selalu tampil, menjadi fokus utama) */
+      const kHijau = E.out(seg(t, 1.0, 4.5));
+      const ctrlUtara = { x: (KOTA.tokyo.x + KOTA.la.x) / 2, y: PETA.y + 75 };
+      if (kHijau > 0) {
+        c.strokeStyle = P.hijau; c.lineWidth = 8; c.lineCap = 'round';
+        c.beginPath();
+        for (let i = 0; i <= 40 * kHijau; i++) {
+          const pt = titikKurvaKuadrat(KOTA.tokyo, ctrlUtara, KOTA.la, i / 40);
+          if (i === 0) c.moveTo(pt.x, pt.y); else c.lineTo(pt.x, pt.y);
+        }
+        c.stroke();
+        const uP = ((t * .18) % 1);
+        const pPos = titikKurvaKuadrat(KOTA.tokyo, ctrlUtara, KOTA.la, uP);
+        const pNext = titikKurvaKuadrat(KOTA.tokyo, ctrlUtara, KOTA.la, Math.min(1, uP + .02));
+        pesawat(c, pPos.x, pPos.y, .45, Math.atan2(pNext.y - pPos.y, pNext.x - pPos.x), 0, t);
+      }
+
+      /* Scene 2 (10 - 22s): Garis Merah Lurus Memotong Pasifik + Tanda Silang */
+      if (t >= 10) {
+        const kMerah = E.out(seg(t, 10.5, 13.5));
+        c.save(); c.strokeStyle = P.merah; c.lineWidth = 7; c.setLineDash([18, 14]);
+        c.beginPath(); c.moveTo(KOTA.tokyo.x, KOTA.tokyo.y);
+        c.lineTo(lerp(KOTA.tokyo.x, KOTA.la.x, kMerah), lerp(KOTA.tokyo.y, KOTA.la.y, kMerah));
+        c.stroke(); c.restore();
+
+        if (t >= 14) {
+          const scX = E.back(seg(t, 14, 14.5));
+          const mx = (KOTA.tokyo.x + KOTA.la.x) / 2, my = KOTA.tokyo.y + 8;
+          c.save(); c.translate(mx, my); c.scale(scX, scX);
+          c.fillStyle = P.merah; bulat(c, 0, 0, 32); c.fill();
+          c.strokeStyle = '#fff'; c.lineWidth = 7; c.lineCap = 'round';
+          c.beginPath(); c.moveTo(-13, -13); c.lineTo(13, 13); c.moveTo(13, -13); c.lineTo(-13, 13); c.stroke();
+          c.restore();
+        }
+      }
+
+      /* Scene 3 (22 - 35s): Ikon Bahan Bakar & Stopwatch + Narator Chibi */
+      if (t >= 22) {
+        const kIkon = E.back(seg(t, 22.3, 22.9));
+        c.save(); c.translate(320, 1060); c.scale(kIkon, kIkon);
+        c.fillStyle = '#1E3A52'; c.beginPath(); c.roundRect(-110, -70, 220, 140, 24); c.fill();
+        c.fillStyle = P.emas; c.font = "800 34px 'Montserrat'"; c.textAlign = 'center';
+        c.fillText('BBM & WAKTU', 0, -10);
+        c.fillStyle = P.hijau; c.font = "700 30px 'Poppins'";
+        c.fillText('LEBIH HEMAT!', 0, 34);
+        c.restore();
+
+        chibiNarator(c, 840, 1280, .95, t, -1, false);
+      }
+    }
+
+    /* =========================================================================
+       BAGIAN 2 (35 - 85s): ILUSI PROYEKSI PETA & GLOBE 3D (GREAT CIRCLE)
+       ========================================================================= */
+    else if (t < 85) {
+      /* S4 (35-48): Proyeksi Mercator meregang kutub */
+      if (t < 48) {
+        const regang = 1 + Math.sin(seg(t, 36, 46) * PI) * .85;
+        gambarPetaDatar(c, PETA.x, PETA.y, PETA.w, PETA.h, regang);
+        pil(c, W / 2, 1265, 'PROYEKSI MERCATOR (DISTORSI KUTUB)', P.merah, 30);
+      }
+      /* S5 (48-60): Perbandingan Greenland vs Afrika */
+      else if (t < 60) {
+        const kG = E.io(seg(t, 50, 56));
+        /* Kartu perbandingan bersih */
+        c.fillStyle = 'rgba(10,30,48,.65)';
+        c.beginPath(); c.roundRect(70, 440, W - 140, 820, 32); c.fill();
+        /* Greenland (menyusut dari ilusi ke ukuran asli) */
+        const rGreen = lerp(190, 62, kG);
+        c.fillStyle = P.pasir;
+        elips(c, 330, 780, rGreen * .8, rGreen * 1.15, -.25); c.fill();
+        pil(c, 330, 1040, kG > .5 ? 'GREENLAND (ASLI)' : 'GREENLAND (DI PETA)', P.teal, 28);
+        /* Afrika (ukuran raksasa tetap) */
+        c.fillStyle = P.daratanTerang;
+        elips(c, 730, 800, 175, 220, .15); c.fill();
+        pil(c, 730, 1040, 'AFRIKA (14x LEBIH LUAS)', P.daratan, 28);
+      }
+      /* S6 & S7 (60-85): Morphing ke Globe 3D & Putar ke Kutub Utara (Great Circle) */
+      else {
+        const kMasuk = E.back(seg(t, 60, 61));
+        const rotKutub = E.io(seg(t, 73.5, 77.5));
+        gambarGlobe(c, W / 2, 820, 320 * kMasuk, rotKutub, 1, t);
+        if (t >= 76) {
+          kilau(c, W / 2 - 220, 540, 22, Math.sin((t - 76) * 4), P.emas);
+          kilau(c, W / 2 + 230, 560, 18, Math.cos((t - 76) * 4), P.hijau);
+        }
+      }
+    }
+
+    /* =========================================================================
+       BAGIAN 3 (85 - 130s): ATURAN KESELAMATAN ETOPS
+       ========================================================================= */
+    else if (t < 130) {
+      /* S8 (85-97): Gurun Air Pasifik Tengah */
+      if (t < 97) {
+        /* Lautan biru kosong penuh */
+        c.fillStyle = '#0F435C';
+        c.beginPath(); c.roundRect(60, 440, W - 120, 820, 32); c.fill();
+        /* Gelombang air halus */
+        c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 4;
+        for (let row = 0; row < 7; row++) {
+          const wy = 520 + row * 105;
+          const wx = 140 + ((t * 45 + row * 90) % 620);
+          c.beginPath(); c.moveTo(wx, wy); c.quadraticCurveTo(wx + 60, wy - 14, wx + 120, wy); c.stroke();
+        }
+        pil(c, W / 2, 850, 'SAMUDRA PASIFIK TENGAH · 0 BANDARA', P.merah, 30);
+      }
+      /* S9, S10, S11 (97-130): Darurat Mesin -> Radar ETOPS -> Mendarat di Alaska */
+      else {
+        gambarPetaDatar(c, PETA.x, PETA.y, PETA.w, PETA.h, 1);
+        const ctrlUtara = { x: (KOTA.tokyo.x + KOTA.la.x) / 2, y: PETA.y + 75 };
+
+        /* Gambar rute melengkung */
+        c.strokeStyle = P.hijau; c.lineWidth = 7;
+        c.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const pt = titikKurvaKuadrat(KOTA.tokyo, ctrlUtara, KOTA.la, i / 40);
+          if (i === 0) c.moveTo(pt.x, pt.y); else c.lineTo(pt.x, pt.y);
+        }
+        c.stroke();
+
+        /* Bandara darurat di Alaska */
+        c.fillStyle = P.emas; bulat(c, KOTA.alaska.x, KOTA.alaska.y, 14); c.fill();
+        pil(c, KOTA.alaska.x, KOTA.alaska.y - 42, 'BANDARA DARURAT', P.emas, 24);
+
+        /* Posisi pesawat: S9-S10 di jalur utara, S11 berbelok mendarat ke Alaska */
+        let px, py, pang, darurat = 1;
+        if (t < 120) {
+          const u = lerp(.38, .52, seg(t, 97, 120));
+          const p0 = titikKurvaKuadrat(KOTA.tokyo, ctrlUtara, KOTA.la, u);
+          const p1 = titikKurvaKuadrat(KOTA.tokyo, ctrlUtara, KOTA.la, u + .02);
+          px = p0.x; py = p0.y; pang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+        } else {
+          const kLand = E.io(seg(t, 120.5, 126));
+          const startP = titikKurvaKuadrat(KOTA.tokyo, ctrlUtara, KOTA.la, .52);
+          px = lerp(startP.x, KOTA.alaska.x, kLand);
+          py = lerp(startP.y, KOTA.alaska.y, kLand);
+          pang = Math.atan2(KOTA.alaska.y - startP.y, KOTA.alaska.x - startP.x);
+          if (kLand > .95) darurat = 0;
+        }
+
+        /* Lingkaran Radar ETOPS (S10-S11) */
+        if (t >= 110) {
+          const rad = 165 + Math.sin(t * 5) * 10;
+          c.save();
+          c.fillStyle = 'rgba(76,195,138,.18)';
+          c.strokeStyle = P.hijau; c.lineWidth = 4; c.setLineDash([12, 10]);
+          bulat(c, px, py, rad); c.fill(); c.stroke();
+          c.restore();
+        }
+
+        pesawat(c, px, py, .52, pang, darurat, t);
+      }
+    }
+
+    /* =========================================================================
+       BAGIAN 4 (130 - 162s): ARUS ANGIN JET STREAM DI KETINGGIAN 10 KM
+       ========================================================================= */
+    else if (t < 162) {
+      /* Lengkungan atmosfer bumi di bawah layar */
+      c.fillStyle = '#0D3550';
+      bulat(c, W / 2, 2350, 1250); c.fill();
+      c.strokeStyle = '#3B8A8F'; c.lineWidth = 10;
+      bulat(c, W / 2, 2350, 1250); c.stroke();
+
+      /* Pita Arus Angin Jet Stream (mengalir dari kiri/barat ke kanan/timur) */
+      const balikBarat = t >= 152;
+      const warnaAngin = balikBarat ? 'rgba(224,90,71,.35)' : 'rgba(127,227,210,.32)';
+      c.fillStyle = warnaAngin;
+      c.beginPath(); c.roundRect(40, 680, W - 80, 170, 85); c.fill();
+
+      /* Garis arus angin bergerak cepat ke kanan */
+      c.strokeStyle = balikBarat ? P.merah : '#7FE3D2';
+      c.lineWidth = 6; c.lineCap = 'round';
+      for (let i = 0; i < 8; i++) {
+        const ax = ((t * 420 + i * 160) % (W + 120)) - 100;
+        const ay = 715 + (i % 4) * 32;
+        c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax + 90, ay); c.stroke();
+      }
+      pil(c, W / 2, 635, 'ARUS JET STREAM (BARAT → TIMUR · 300 KM/JAM)', balikBarat ? P.merah : P.teal, 26);
+
+      /* Pesawat: S12-S13 menunggangi arus ke kanan, S14 menghindar ke atas saat terbang ke kiri */
+      if (!balikBarat) {
+        const px = 260 + ((t - 130) * 28) % 560;
+        pesawat(c, px, 765, .58, 0, 0, t);
+        if (t >= 142) {
+          pil(c, W / 2, 950, 'KECEPATAN +200 KM/JAM · HEMAT AVTUR', P.hijau, 28);
+        }
+      } else {
+        const px = 820 - ((t - 152) * 45) % 560;
+        pesawat(c, px, 540, .58, PI, 0, t);
+        pil(c, W / 2, 950, 'RUTE PULANG: MENGHINDARI ANGIN DEPAN', P.emas, 28);
+      }
+    }
+
+    /* =========================================================================
+       BAGIAN 5 (162 - 180s): PENUTUP & REKAP 3 POIN UTAMA
+       ========================================================================= */
+    else {
+      /* S15 (162-172): 3 Kartu Poin Utama */
+      if (t < 172) {
+        const poin = [
+          { judul: '1. BUMI BULAT (GREAT CIRCLE)', sub: 'Rute melengkung di peta = garis lurus di globe', warna: P.hijau, y: 500 },
+          { judul: '2. ATURAN KESELAMATAN ETOPS', sub: 'Selalu dekat bandara darurat di daratan', warna: P.emas, y: 740 },
+          { judul: '3. ARUS ANGIN JET STREAM', sub: 'Menunggangi angin kencang untuk hemat avtur', warna: P.teal, y: 980 }
+        ];
+        poin.forEach((p, idx) => {
+          const k = E.back(seg(t, 162.3 + idx * 1.4, 162.9 + idx * 1.4));
+          c.save(); c.translate(W / 2, p.y); c.scale(k, k);
+          c.fillStyle = 'rgba(12,36,56,.88)';
+          c.beginPath(); c.roundRect(-450, -85, 900, 170, 28); c.fill();
+          c.fillStyle = p.warna;
+          c.beginPath(); c.roundRect(-450, -85, 22, 170, 11); c.fill();
+          c.fillStyle = '#FFFFFF'; c.font = "800 34px 'Montserrat'"; c.textAlign = 'left';
+          c.fillText(p.judul, -400, -14);
+          c.fillStyle = '#D4E6F1'; c.font = "600 28px 'Poppins'";
+          c.fillText(p.sub, -400, 34);
+          c.restore();
+        });
+      }
+      /* S16 (172-180): Outro Globe 3D Emas */
+      else {
+        gambarGlobe(c, W / 2, 820, 340, .75, 1, t);
+        chibiNarator(c, 830, 1290, .9, t, -1, false);
+      }
+    }
+
+    vinyet(c);
+  }
+};
+
+const PEMBUKA = thumbnailPembuka({
+  judul: 'KENAPA PESAWAT *BELOK* DI PASIFIK?',
+  transisi: 'tarik-mundur',
+  fokus: { x: 540, y: 720 },
+  zoom: 2.1,
+  font: "'Montserrat'",
+  berat: 800,
+  warna: { teks: '#FFFFFF', aksen: '#F9C54D', garis: '#082233', pita: 'rgba(8,34,51,.55)' },
+  gayaJudul: 'garis',
+  suaraJudul: { src: 'assets/audio/vo-00-judul.mp3', at: .15, teks: 'Kenapa pesawat belok di Pasifik?' }
+});
+
+grainOn(.035);

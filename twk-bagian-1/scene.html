@@ -1,0 +1,730 @@
+<!--@TITLE Bedah 5 Soal TWK CPNS — Trik Papan Tulis Anti Lupa-->
+<!--@RASIO 9:16-->
+<!--@HEAD-->
+<style>
+#stage{background:#18231C;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+</style>
+<!--@BODY-->
+<!--@SCRIPT-->
+const FONT_UTAMA = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+
+const P = {
+  latar: '#16241C',
+  papanAtas: '#24392C',
+  papanBawah: '#121E17',
+  bingkai: '#6E472B',
+  bingkaiGelap: '#4A2E1B',
+  putih: '#FFFFFF',
+  krem: '#F3F4F6',
+  kuning: '#FACC15',
+  biru: '#38BDF8',
+  hijau: '#4ADE80',
+  merah: '#F87171',
+  kartu: 'rgba(15, 25, 19, 0.78)',
+  garis: 'rgba(255, 255, 255, 0.24)'
+};
+
+const cv = kanvas(W, H, $('#stage'));
+const X  = cv.getContext('2d');
+
+const RUTE = [
+  { lok: 'kelas', a: 0, b: 345, masuk: 'potong', d: 0.5 }
+];
+
+const DAFTAR_SOAL = [
+  {
+    no: 1,
+    t0: 28.18,
+    t1: 97.93,
+    bab: 'SOAL 1 · PANCASILA & UUD 1945',
+    tanya: 'Pancasila sebagai dasar negara tercantum secara resmi dalam Pembukaan UUD 1945 pada alinea ke...',
+    opsi: ['A. Pertama', 'B. Kedua', 'C. Ketiga', 'D. Keempat', 'E. Kelima'],
+    coretIdx: [4],
+    tCoret: 44.94,
+    benarIdx: 3,
+    tBenar: 96.04,
+    m1Judul: 'Metode 1 · Eliminasi Logis',
+    m1Isi: 'Pembukaan UUD 1945 hanya terdiri dari 4 alinea. Opsi E (kelima) pasti jebakan dan langsung dicoret.',
+    m2Judul: 'Metode 2 · Peta Alinea & Pondasi',
+    m2Isi: '1: Hak merdeka · 2: Perjuangan · 3: Rahmat Allah · 4: Tujuan negara & PANCASILA. Pondasi selalu berada di bagian paling bawah (Alinea ke-4).'
+  },
+  {
+    no: 2,
+    t0: 97.93,
+    t1: 161.54,
+    bab: 'SOAL 2 · LEMBAGA NEGARA',
+    tanya: 'Lembaga yang berwenang menguji undang-undang terhadap UUD 1945 adalah...',
+    opsi: ['A. Mahkamah Agung', 'B. Mahkamah Konstitusi', 'C. Komisi Yudisial', 'D. Dewan Perwakilan Rakyat', 'E. Presiden'],
+    coretIdx: [0],
+    tCoret: 112.87,
+    benarIdx: 1,
+    tBenar: 159.37,
+    m1Judul: 'Metode 1 · Piramida Hierarki Hukum',
+    m1Isi: 'Puncak: UUD 1945. Tengah: UU diuji MK terhadap UUD. Bawah: Peraturan di bawah UU (PP, Perda) diuji MA terhadap UU.',
+    m2Judul: 'Metode 2 · Trik Huruf Belakang',
+    m2Isi: 'MK = Mahkamah Konstitusi (menjaga UUD 1945). MA = Mahkamah Agung (menguji aturan di bawah UU).'
+  },
+  {
+    no: 3,
+    t0: 161.54,
+    t1: 214.81,
+    bab: 'SOAL 3 · SEJARAH KEBANGSAAN',
+    tanya: 'Semboyan "Bhinneka Tunggal Ika" berasal dari kitab...',
+    opsi: ['A. Negarakertagama', 'B. Sutasoma', 'C. Arjunawiwaha', 'D. Bharatayudha', 'E. Pararaton'],
+    coretIdx: [0],
+    tCoret: 188.56,
+    benarIdx: 1,
+    tBenar: 208.8,
+    m1Judul: 'Metode 1 · Fakta Sejarah Majapahit',
+    m1Isi: 'Ditulis pada abad ke-14 oleh Mpu Tantular: "Bhinneka tunggal ika tan hana dharma mangrwa" tentang kerukunan Hindu-Buddha.',
+    m2Judul: 'Metode 2 · Pasangan Suku Kata',
+    m2Isi: 'TANtular menulis SuTAsoma (sama-sama bunyi TA). PRApanca menulis NegaraKERTAgama (catatan sejarah & wilayah Majapahit).'
+  },
+  {
+    no: 4,
+    t0: 214.81,
+    t1: 279.23,
+    bab: 'SOAL 4 · KEWARGANEGARAAN',
+    tanya: 'Asas kewarganegaraan yang menentukan status kewarganegaraan berdasarkan tempat kelahiran disebut...',
+    opsi: ['A. Ius sanguinis', 'B. Ius soli', 'C. Naturalisasi', 'D. Apartidisme', 'E. Bipatride'],
+    coretIdx: [2, 3, 4],
+    tCoret: 228.69,
+    benarIdx: 1,
+    tBenar: 276.29,
+    m1Judul: 'Metode 1 · Eliminasi Kategori Istilah',
+    m1Isi: 'C (Naturalisasi) adalah proses pewarganegaraan. D & E (Apartidisme & Bipatride) adalah status. Tersisa asas kelahiran: A atau B.',
+    m2Judul: 'Metode 2 · Akar Kata Inggris & Latin',
+    m2Isi: 'Ius Soli → Soli mirip Soil (Tanah / Tempat lahir). Ius Sanguinis → Sanguis (Darah / Garis keturunan).'
+  },
+  {
+    no: 5,
+    t0: 279.23,
+    t1: 336.65,
+    bab: 'SOAL 5 · SISTEM PEMERINTAHAN',
+    tanya: 'Dalam sistem pemerintahan Indonesia, kekuasaan membentuk undang-undang berada pada...',
+    opsi: ['A. Presiden saja', 'B. DPR saja', 'C. DPR bersama Presiden', 'D. MPR', 'E. DPD'],
+    coretIdx: [0, 1],
+    tCoret: 293.69,
+    benarIdx: 2,
+    tBenar: 331.69,
+    m1Judul: 'Metode 1 · Deteksi Kata Jebakan',
+    m1Isi: 'Hindari kata mutlak seperti "saja" pada opsi A dan B. Sistem ketatanegaraan Indonesia menerapkan checks and balances.',
+    m2Judul: 'Metode 2 · Pasal Berpasangan (Pasal 20)',
+    m2Isi: 'Ayat (1): DPR memegang kekuasaan membentuk UU. Ayat (2): RUU dibahas DPR dan Presiden untuk mendapat persetujuan bersama.'
+  }
+];
+
+function kotakBulat(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.lineTo(x + w - r, y);
+  c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r);
+  c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r);
+  c.quadraticCurveTo(x, y, x + r, y);
+  c.closePath();
+}
+
+function tulisBungkus(c, teks, x, y, maxW, lineH, maxBaris) {
+  const kata = teks.split(' ');
+  let baris = '';
+  let cy = y;
+  let jumlahBaris = 0;
+  for (let i = 0; i < kata.length; i++) {
+    const uji = baris ? baris + ' ' + kata[i] : kata[i];
+    if (c.measureText(uji).width > maxW && baris) {
+      c.fillText(baris, x, cy);
+      baris = kata[i];
+      cy += lineH;
+      jumlahBaris++;
+      if (maxBaris && jumlahBaris >= maxBaris) return cy;
+    } else {
+      baris = uji;
+    }
+  }
+  if (baris) {
+    c.fillText(baris, x, cy);
+    cy += lineH;
+  }
+  return cy;
+}
+
+function gambarPapanTulis(c, t, nomorAktif) {
+  const gradPapan = c.createLinearGradient(0, 0, 0, H);
+  gradPapan.addColorStop(0, P.papanAtas);
+  gradPapan.addColorStop(0.55, P.latar);
+  gradPapan.addColorStop(1, P.papanBawah);
+  c.fillStyle = gradPapan;
+  c.fillRect(0, 0, W, H);
+
+  const r = rng(19);
+  c.fillStyle = 'rgba(255,255,255,0.03)';
+  for (let i = 0; i < 160; i++) {
+    c.beginPath();
+    c.arc(r() * W, r() * H, 1.5 + r() * 2, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  c.strokeStyle = P.bingkai;
+  c.lineWidth = 26;
+  c.strokeRect(13, 13, W - 26, H - 26);
+  c.strokeStyle = P.bingkaiGelap;
+  c.lineWidth = 6;
+  c.strokeRect(26, 26, W - 52, H - 52);
+
+  const padX = 76;
+  c.fillStyle = P.kuning;
+  c.font = `800 34px ${FONT_UTAMA}`;
+  c.textAlign = 'left';
+  c.textBaseline = 'middle';
+  c.fillText('KELAS TWK CPNS · SOAL 1–5', padX, 125);
+
+  const ukuranKotak = 54;
+  const jarakKotak = 14;
+  const totalLebarNav = 5 * ukuranKotak + 4 * jarakKotak;
+  const startNavX = W - padX - totalLebarNav;
+
+  for (let i = 1; i <= 5; i++) {
+    const kx = startNavX + (i - 1) * (ukuranKotak + jarakKotak);
+    const ky = 98;
+    const aktif = i === nomorAktif;
+    const selesai = i < nomorAktif;
+
+    kotakBulat(c, kx, ky, ukuranKotak, ukuranKotak, 12);
+    c.fillStyle = aktif
+      ? 'rgba(250, 204, 21, 0.25)'
+      : selesai
+      ? 'rgba(74, 222, 128, 0.16)'
+      : 'rgba(255, 255, 255, 0.06)';
+    c.fill();
+
+    c.lineWidth = aktif ? 3.5 : 2;
+    c.strokeStyle = aktif ? P.kuning : selesai ? P.hijau : P.garis;
+    c.stroke();
+
+    c.fillStyle = aktif ? P.kuning : selesai ? P.hijau : P.krem;
+    c.font = `800 28px ${FONT_UTAMA}`;
+    c.textAlign = 'center';
+    c.fillText(String(i), kx + ukuranKotak / 2, ky + ukuranKotak / 2 + 1);
+  }
+
+  c.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(padX, 176);
+  c.lineTo(W - padX, 176);
+  c.stroke();
+
+  const rakY = H - 150;
+  c.fillStyle = P.bingkai;
+  c.fillRect(26, rakY, W - 52, 20);
+  c.fillStyle = '#E5E7EB';
+  kotakBulat(c, 110, rakY - 22, 110, 22, 5);
+  c.fill();
+  c.fillStyle = '#374151';
+  c.fillRect(110, rakY - 10, 110, 10);
+
+  const m = String(Math.floor(t / 60)).padStart(2, '0');
+  const s = String(Math.floor(t % 60)).padStart(2, '0');
+  c.fillStyle = 'rgba(255,255,255,0.65)';
+  c.font = `600 24px ${FONT_UTAMA}`;
+  c.textAlign = 'left';
+  c.fillText(`${m}:${s} / 05:45 · Papan Tulis CPNS`, padX, rakY + 46);
+}
+
+function gambarOpening(c, t) {
+  const masuk = seg(t, 0, 1.5);
+  const geserY = lerp(35, 0, E.out(masuk));
+  const denyut = 1 + Math.sin(t * 2.4) * 0.015;
+
+  c.save();
+  c.globalAlpha = masuk;
+  c.translate(W / 2, 470 + geserY);
+  c.scale(denyut, denyut);
+
+  c.fillStyle = P.kuning;
+  c.font = `800 66px ${FONT_UTAMA}`;
+  c.textAlign = 'center';
+  c.fillText('BEDAH 5 SOAL', 0, -40);
+  c.fillStyle = P.putih;
+  c.fillText('TWK CPNS SKD', 0, 44);
+  c.restore();
+
+  const m2 = seg(t, 1.2, 3.0);
+  c.save();
+  c.globalAlpha = m2;
+  c.fillStyle = P.krem;
+  c.font = `500 34px ${FONT_UTAMA}`;
+  c.textAlign = 'center';
+  tulisBungkus(
+    c,
+    'Pahami konsep dasarnya dan kuasai trik jembatan keledai agar jawab soal di bawah 10 detik.',
+    W / 2,
+    620,
+    W - 180,
+    48,
+    3
+  );
+
+  const pillW = W - 220;
+  const pillX = 110;
+  kotakBulat(c, pillX, 820, pillW, 96, 20);
+  c.fillStyle = 'rgba(250, 204, 21, 0.14)';
+  c.fill();
+  c.strokeStyle = P.kuning;
+  c.lineWidth = 3;
+  c.stroke();
+  c.fillStyle = P.kuning;
+  c.font = `700 34px ${FONT_UTAMA}`;
+  c.fillText('Metode 1: Konsep Dasar & Eliminasi', W / 2, 868);
+
+  kotakBulat(c, pillX, 945, pillW, 96, 20);
+  c.fillStyle = 'rgba(56, 189, 248, 0.14)';
+  c.fill();
+  c.strokeStyle = P.biru;
+  c.lineWidth = 3;
+  c.stroke();
+  c.fillStyle = P.biru;
+  c.font = `700 34px ${FONT_UTAMA}`;
+  c.fillText('Metode 2: Trik Cepat Jembatan Keledai', W / 2, 993);
+  c.restore();
+}
+
+function gambarSoal(c, t, d) {
+  const lokal = t - d.t0;
+  const masuk = seg(lokal, 0, 0.8);
+  const padX = 76;
+  const boxW = W - padX * 2;
+
+  c.save();
+  c.globalAlpha = masuk;
+  c.translate(0, lerp(24, 0, E.out(masuk)));
+
+  const soalY = 205;
+  const soalH = 590;
+  kotakBulat(c, padX, soalY, boxW, soalH, 22);
+  c.fillStyle = P.kartu;
+  c.fill();
+  c.strokeStyle = P.garis;
+  c.lineWidth = 2.5;
+  c.stroke();
+
+  c.fillStyle = P.biru;
+  c.font = `700 26px ${FONT_UTAMA}`;
+  c.textAlign = 'left';
+  c.textBaseline = 'top';
+  c.fillText(d.bab, padX + 32, soalY + 26);
+
+  c.fillStyle = P.putih;
+  c.font = `700 35px ${FONT_UTAMA}`;
+  const akhirTanyaY = tulisBungkus(c, d.tanya, padX + 32, soalY + 72, boxW - 64, 46, 4);
+
+  let opsiY = Math.max(akhirTanyaY + 18, soalY + 235);
+  const tinggiOpsi = 58;
+  const sudahCoret = t >= d.tCoret;
+  const sudahBenar = t >= d.tBenar;
+
+  for (let i = 0; i < d.opsi.length; i++) {
+    const isCoret = sudahCoret && d.coretIdx.includes(i);
+    const isBenar = sudahBenar && i === d.benarIdx;
+
+    if (isBenar) {
+      kotakBulat(c, padX + 24, opsiY - 6, boxW - 48, 52, 12);
+      c.fillStyle = 'rgba(74, 222, 128, 0.22)';
+      c.fill();
+      c.strokeStyle = P.hijau;
+      c.lineWidth = 3;
+      c.stroke();
+    }
+
+    c.font = isBenar ? `800 31px ${FONT_UTAMA}` : `600 31px ${FONT_UTAMA}`;
+    c.fillStyle = isBenar ? P.hijau : isCoret ? P.merah : P.krem;
+    c.globalAlpha = isCoret ? 0.65 * masuk : masuk;
+    c.fillText(d.opsi[i], padX + 40, opsiY + 4);
+
+    if (isCoret) {
+      const lebarTeks = c.measureText(d.opsi[i]).width;
+      c.strokeStyle = P.merah;
+      c.lineWidth = 3.5;
+      c.beginPath();
+      c.moveTo(padX + 36, opsiY + 20);
+      c.lineTo(padX + 44 + lebarTeks, opsiY + 20);
+      c.stroke();
+    }
+
+    c.globalAlpha = masuk;
+    opsiY += tinggiOpsi;
+  }
+
+  const m1Masuk = seg(lokal, 1.5, 2.5);
+  const m1Y = 825;
+  const m1H = 265;
+  c.globalAlpha = m1Masuk;
+  kotakBulat(c, padX, m1Y, boxW, m1H, 20);
+  c.fillStyle = 'rgba(250, 204, 21, 0.08)';
+  c.fill();
+  c.strokeStyle = P.kuning;
+  c.lineWidth = 2.5;
+  c.stroke();
+
+  c.fillStyle = P.kuning;
+  c.font = `800 28px ${FONT_UTAMA}`;
+  c.fillText(d.m1Judul, padX + 30, m1Y + 22);
+
+  c.fillStyle = P.putih;
+  c.font = `500 29px ${FONT_UTAMA}`;
+  tulisBungkus(c, d.m1Isi, padX + 30, m1Y + 66, boxW - 60, 40, 4);
+
+  const m2Masuk = seg(lokal, 4.0, 5.2);
+  const m2Y = 1115;
+  const m2H = 275;
+  c.globalAlpha = m2Masuk;
+  kotakBulat(c, padX, m2Y, boxW, m2H, 20);
+  c.fillStyle = 'rgba(56, 189, 248, 0.09)';
+  c.fill();
+  c.strokeStyle = P.biru;
+  c.lineWidth = 2.5;
+  c.stroke();
+
+  c.fillStyle = P.biru;
+  c.font = `800 28px ${FONT_UTAMA}`;
+  c.fillText(d.m2Judul, padX + 30, m2Y + 22);
+
+  c.fillStyle = P.putih;
+  c.font = `500 29px ${FONT_UTAMA}`;
+  tulisBungkus(c, d.m2Isi, padX + 30, m2Y + 66, boxW - 60, 40, 4);
+
+  c.restore();
+}
+
+function gambarClosing(c, t) {
+  const lokal = t - 336.65;
+  const masuk = seg(lokal, 0, 1.0);
+  const padX = 76;
+  const boxW = W - padX * 2;
+
+  c.save();
+  c.globalAlpha = masuk;
+
+  c.fillStyle = P.kuning;
+  c.font = `800 52px ${FONT_UTAMA}`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('REKAP KUNCI & TRIK CEPAT', W / 2, 245);
+
+  const rekap = [
+    { no: '1. D', ket: 'Alinea ke-4 (Pondasi Paling Bawah)' },
+    { no: '2. B', ket: 'Mahkamah Konstitusi (Uji UU ke UUD)' },
+    { no: '3. B', ket: 'Kitab Sutasoma (Mpu Tantular)' },
+    { no: '4. B', ket: 'Ius Soli (Soil = Tanah / Tempat Lahir)' },
+    { no: '5. C', ket: 'DPR bersama Presiden (Pasal 20 UUD)' }
+  ];
+
+  let ry = 320;
+  for (let i = 0; i < rekap.length; i++) {
+    const itemMasuk = seg(lokal, i * 0.25, i * 0.25 + 0.6);
+    c.globalAlpha = itemMasuk;
+    kotakBulat(c, padX, ry, boxW, 118, 18);
+    c.fillStyle = 'rgba(74, 222, 128, 0.14)';
+    c.fill();
+    c.strokeStyle = P.hijau;
+    c.lineWidth = 2.5;
+    c.stroke();
+
+    c.fillStyle = P.kuning;
+    c.font = `800 40px ${FONT_UTAMA}`;
+    c.textAlign = 'left';
+    c.fillText(rekap[i].no, padX + 32, ry + 59);
+
+    c.fillStyle = P.putih;
+    c.font = `600 31px ${FONT_UTAMA}`;
+    c.fillText(rekap[i].ket, padX + 165, ry + 59);
+
+    ry += 138;
+  }
+
+  c.globalAlpha = masuk;
+  c.fillStyle = P.biru;
+  c.font = `700 32px ${FONT_UTAMA}`;
+  c.textAlign = 'center';
+  c.fillText('Komen "LANJUT" untuk pembahasan 5 soal TIU!', W / 2, 1065);
+  c.restore();
+}
+
+function gambarTokohGuru(c, t, ekspresi) {
+  const napas = Math.sin(t * 2.6) * 4;
+  const siklusKedip = t % 3.4;
+  const berkedip = siklusKedip > 3.22;
+  const bicara = Math.abs(Math.sin(t * 11.5)) * 0.65 + (Math.sin(t * 4.3) > -0.2 ? 0.35 : 0);
+  const ayunTangan = Math.sin(t * 3.1) * 0.14;
+
+  const gx = W * 0.84;
+  const gy = H * 0.87 + napas * 0.5;
+
+  c.save();
+  c.translate(gx, gy);
+
+  // Bayangan bawah
+  c.fillStyle = 'rgba(0, 0, 0, 0.28)';
+  c.beginPath();
+  c.ellipse(0, 72, 74, 16, 0, 0, Math.PI * 2);
+  c.fill();
+
+  // Badan / Kemeja Guru
+  c.fillStyle = '#1E3A8A';
+  c.beginPath();
+  c.moveTo(-64, 72);
+  c.quadraticCurveTo(-60, -18, 0, -22);
+  c.quadraticCurveTo(60, -18, 64, 72);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = '#93C5FD';
+  c.lineWidth = 3;
+  c.stroke();
+
+  // Kerah putih & dasi kuning
+  c.fillStyle = '#F8FAFC';
+  c.beginPath();
+  c.moveTo(-22, -20);
+  c.lineTo(0, 12);
+  c.lineTo(22, -20);
+  c.closePath();
+  c.fill();
+
+  c.fillStyle = P.kuning;
+  c.beginPath();
+  c.moveTo(-7, -8);
+  c.lineTo(7, -8);
+  c.lineTo(10, 44);
+  c.lineTo(0, 56);
+  c.lineTo(-10, 44);
+  c.closePath();
+  c.fill();
+
+  // Tangan kiri menunjuk ke papan tulis
+  c.save();
+  c.translate(-52, 4);
+  c.rotate(-0.45 + ayunTangan);
+  c.strokeStyle = '#1E3A8A';
+  c.lineWidth = 20;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(0, 0);
+  c.lineTo(-54, -46);
+  c.stroke();
+
+  // Telapak tangan kiri
+  c.fillStyle = '#FCD34D';
+  c.beginPath();
+  c.arc(-58, -50, 13, 0, Math.PI * 2);
+  c.fill();
+
+  // Tongkat penunjuk papan tulis
+  c.strokeStyle = '#FDE68A';
+  c.lineWidth = 5;
+  c.beginPath();
+  c.moveTo(-58, -50);
+  c.lineTo(-132, -122);
+  c.stroke();
+  c.fillStyle = P.merah;
+  c.beginPath();
+  c.arc(-134, -124, 6, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+
+  // Tangan kanan di samping badan
+  c.save();
+  c.translate(52, 6);
+  c.rotate(0.2 - ayunTangan * 0.5);
+  c.strokeStyle = '#1E3A8A';
+  c.lineWidth = 20;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(0, 0);
+  c.lineTo(26, 52);
+  c.stroke();
+  c.fillStyle = '#FCD34D';
+  c.beginPath();
+  c.arc(28, 56, 12, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+
+  // Leher
+  c.fillStyle = '#FBBF24';
+  c.fillRect(-14, -42, 28, 24);
+
+  // Kepala
+  const headY = -88 - napas * 0.4;
+  c.fillStyle = '#FDE68A';
+  c.beginPath();
+  c.arc(0, headY, 50, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = '#D97706';
+  c.lineWidth = 3;
+  c.stroke();
+
+  // Rambut
+  c.fillStyle = '#1F2937';
+  c.beginPath();
+  c.arc(0, headY - 8, 51, Math.PI * 1.05, Math.PI * 1.95);
+  c.quadraticCurveTo(32, headY - 30, 0, headY - 34);
+  c.quadraticCurveTo(-32, headY - 30, -50, headY - 8);
+  c.fill();
+
+  // Kacamata bulat guru
+  c.strokeStyle = '#111827';
+  c.lineWidth = 3.5;
+  c.beginPath();
+  c.arc(-18, headY - 4, 15, 0, Math.PI * 2);
+  c.stroke();
+  c.beginPath();
+  c.arc(18, headY - 4, 15, 0, Math.PI * 2);
+  c.stroke();
+  c.beginPath();
+  c.moveTo(-3, headY - 4);
+  c.lineTo(3, headY - 4);
+  c.stroke();
+
+  // Mata (berkedip)
+  if (berkedip) {
+    c.strokeStyle = '#111827';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(-25, headY - 4);
+    c.lineTo(-11, headY - 4);
+    c.moveTo(11, headY - 4);
+    c.lineTo(25, headY - 4);
+    c.stroke();
+  } else {
+    c.fillStyle = '#111827';
+    c.beginPath();
+    c.arc(-18, headY - 4, 4.5, 0, Math.PI * 2);
+    c.arc(18, headY - 4, 4.5, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  // Alis (berubah sesuai ekspresi)
+  c.strokeStyle = '#111827';
+  c.lineWidth = 3.5;
+  c.beginPath();
+  if (ekspresi === 'senang') {
+    c.moveTo(-28, headY - 23);
+    c.quadraticCurveTo(-18, headY - 29, -9, headY - 23);
+    c.moveTo(9, headY - 23);
+    c.quadraticCurveTo(18, headY - 29, 28, headY - 23);
+  } else if (ekspresi === 'serius') {
+    c.moveTo(-28, headY - 24);
+    c.lineTo(-9, headY - 20);
+    c.moveTo(9, headY - 20);
+    c.lineTo(28, headY - 24);
+  } else {
+    c.moveTo(-27, headY - 22);
+    c.lineTo(-9, headY - 22);
+    c.moveTo(9, headY - 22);
+    c.lineTo(27, headY - 22);
+  }
+  c.stroke();
+
+  // Mulut animasi berbicara
+  const lebarMulut = 12 + bicara * 8;
+  const tinggiMulut = ekspresi === 'senang' ? 8 + bicara * 6 : 3 + bicara * 6;
+  c.fillStyle = '#991B1B';
+  c.strokeStyle = '#7F1D1D';
+  c.lineWidth = 2.5;
+  c.beginPath();
+  if (ekspresi === 'senang') {
+    c.arc(0, headY + 18, lebarMulut * 0.75, 0, Math.PI);
+    c.closePath();
+    c.fill();
+    c.stroke();
+  } else {
+    c.ellipse(0, headY + 21, lebarMulut * 0.65, tinggiMulut * 0.55, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  }
+
+  c.restore();
+}
+
+function vignette(c) {
+  const g = c.createRadialGradient(W / 2, H * 0.48, W * 0.36, W / 2, H * 0.48, H * 0.72);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(1, 'rgba(0,0,0,0.42)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, H);
+}
+
+window.setWaktu = function(t) {
+  X.clearRect(0, 0, W, H);
+
+  LOKASI.adegan(X, t, RUTE);
+
+  let nomorAktif = 0;
+  let soalAktif = null;
+  for (let i = 0; i < DAFTAR_SOAL.length; i++) {
+    if (t >= DAFTAR_SOAL[i].t0 && t < DAFTAR_SOAL[i].t1) {
+      nomorAktif = DAFTAR_SOAL[i].no;
+      soalAktif = DAFTAR_SOAL[i];
+      break;
+    }
+  }
+  if (t >= 336.65) nomorAktif = 6;
+
+  gambarPapanTulis(X, t, nomorAktif);
+
+  if (t < 28.18) {
+    gambarOpening(X, t);
+  } else if (soalAktif) {
+    gambarSoal(X, t, soalAktif);
+  } else {
+    gambarClosing(X, t);
+  }
+
+  vignette(X);
+
+  let ekspresi = 'netral';
+  if (t < 28.18 || t >= 336.65) {
+    ekspresi = 'senang';
+  } else if (soalAktif) {
+    ekspresi = t >= soalAktif.tBenar ? 'senang' : 'serius';
+  }
+
+  gambarTokohGuru(X, t, ekspresi);
+
+  if (typeof subFrame === 'function') subFrame(t);   // subtitle per kata (core.html)
+};
+
+const SCENE = {
+  dur: 357,
+
+  sub: {
+    gaya: 'polos',
+    font: `800 46px ${FONT_UTAMA}`,
+    warna: '#FFFFFF',
+    aksen: '#FACC15',
+    kunci: ['Pancasila', 'alinea', 'Mahkamah', 'Konstitusi', 'Sutasoma', 'Tantular', 'Soli', 'Presiden'],
+    maks: 4,
+    y: () => ({ x: W * 0.42, y: H * 0.80 })
+  },
+
+  puncak: { ev: 6, t: 279.23, kata: 'Terakhir,' },
+
+  peristiwa: [{ev:1, t: 0.4, kata:'Halo'}, {ev:2, t: 28.18, kata:'Soal'}, {ev:3, t: 97.93, kata:'Lanjut'}, {ev:4, t: 161.54, kata:'Nomor'}, {ev:5, t: 214.81, kata:'Soal'}, {ev:6, t: 279.23, kata:'Terakhir,'}, {ev:7, t: 336.65, kata:'Itu'}],
+
+  audio: {
+    vo: [{src:'assets/audio/vo-01.mp3', at: 0.4, teks:'Halo pejuang NIP! Selamat datang di kelas papan tulis kita hari ini. Di papan ini sudah ada lima soal klasik Tes Wawasan Kebangsaan atau TWK yang paling sering muncul di SKD CPNS. Supaya kamu nggak gampang lupa pas hari H, di setiap soal saya bakal bahas pakai dua cara sekaligus: pertama pakai konsep dasarnya biar paham, dan kedua pakai trik jembatan keledai biar kamu bisa jawab di bawah sepuluh detik. Yuk, langsung kita mulai dari soal nomor satu!'}, {src:'assets/audio/vo-02.mp3', at: 28.18, teks:'Soal pertama: Pancasila sebagai dasar negara tercantum secara resmi dalam Pembukaan UUD 1945 pada alinea ke berapa? Pilihannya pertama, kedua, ketiga, keempat, atau kelima. Kita pakai metode pertama dulu, yaitu eliminasi logis. Lihat opsi E, alinea kelima. Ini jebakan paling jelas, karena Pembukaan UUD 1945 itu cuma terdiri dari empat alinea! Jadi E otomatis gugur. Sekarang pakai metode kedua, peta alinea di papan tulis. Alinea satu berisi hak kemerdekaan segala bangsa. Alinea dua tentang perjuangan dan cita-cita negara merdeka. Alinea tiga adalah pernyataan kemerdekaan atas berkat rahmat Allah. Nah, semua pondasi bernegara mulai dari tujuan negara, bentuk negara, sampai rumusan lima sila Pancasila diletakkan di bagian penutup, yaitu alinea keempat. Trik cepat ingatnya: Pancasila itu dasar atau pondasi, dan pondasi selalu ditaruh di bagian paling bawah. Paling bawah dari empat alinea ya alinea keempat. Jadi jawaban yang benar adalah D.'}, {src:'assets/audio/vo-03.mp3', at: 97.93, teks:'Lanjut ke soal nomor dua. Lembaga yang berwenang menguji undang-undang terhadap UUD 1945 adalah Mahkamah Agung, Mahkamah Konstitusi, Komisi Yudisial, DPR, atau Presiden. Di sini peserta sering ketukar antara MA dan MK. Mari kita gambar piramida hierarki hukum di papan tulis. Paling puncak ada UUD 1945, di tengah ada Undang-Undang, dan di paling bawah ada peraturan di bawah UU seperti PP atau Perda. Pakai trik jembatan keledai huruf belakangnya! Pertama, MK itu Mahkamah Konstitusi. Karena namanya Konstitusi, tugas utamanya menjaga konstitusi, yaitu menguji Undang-Undang terhadap UUD 1945. Kedua, MA itu Mahkamah Agung. Huruf A-nya kita asosiasikan dengan aturan di bawah UU terhadap Undang-Undang. Karena soal menanyakan pengujian undang-undang terhadap UUD 1945, pelindungnya adalah Mahkamah Konstitusi. Jadi jawabannya B.'}, {src:'assets/audio/vo-04.mp3', at: 161.54, teks:'Nomor tiga, soal sejarah kebangsaan. Semboyan Bhinneka Tunggal Ika berasal dari kitab apa? Pilihannya Negarakertagama, Sutasoma, Arjunawiwaha, Bharatayudha, atau Pararaton. Kita gunakan metode asosiasi tokoh dan karya. Kalimat lengkapnya berbunyi Bhinneka Tunggal Ika tan hana dharma mangrwa, ditulis pada abad keempat belas di masa Kerajaan Majapahit oleh Mpu Tantular. Biar nggak ketukar sama Kitab Negarakertagama yang jadi pengecoh utama di opsi A, pakai trik pasangan suku kata: Tantular menulis Sutasoma, sama-sama punya bunyi Ta: Tan-tular dan Su-ta-soma. Sementara Prapanca menulis Negarakertagama yang isinya catatan sejarah dan wilayah Majapahit. Isi Kitab Sutasoma sendiri mengajarkan toleransi kerukunan umat Hindu Siwa dan Buddha. Jadi sudah pasti jawabannya adalah B, Sutasoma.'}, {src:'assets/audio/vo-05.mp3', at: 214.81, teks:'Soal keempat: Asas kewarganegaraan yang menentukan status kewarganegaraan berdasarkan tempat kelahiran disebut Ius sanguinis, Ius soli, Naturalisasi, Apartidisme, atau Bipatride. Pertama kita pakai metode eliminasi kategori. Opsi C, Naturalisasi, itu proses pewarganegaraan. Opsi D dan E, Apartidisme dan Bipatride, itu statusnya, tidak punya kewarganegaraan atau punya dua kewarganegaraan. Jadi sisa pilihan kita tinggal A atau B. Kedua, pakai trik akar kata bahasa Inggris dan Latin di papan tulis. Lihat kata Soli pada Ius Soli. Bunyinya mirip kata bahasa Inggris Soil, yang artinya tanah. Tanah berarti tempat di mana seseorang dilahirkan! Sedangkan Sanguinis berasal dari kata sanguis yang artinya darah, artinya berdasarkan garis keturunan orang tua. Karena soal menanyakan berdasarkan tempat kelahiran, ingat saja: Soli sama dengan Soil, tanah kelahiran. Maka jawabannya adalah B, Ius soli.'}, {src:'assets/audio/vo-06.mp3', at: 279.23, teks:'Terakhir, soal nomor lima. Dalam sistem pemerintahan Indonesia, kekuasaan membentuk undang-undang berada pada Presiden saja, DPR saja, DPR bersama Presiden, MPR, atau DPD. Hati-hati dengan jebakan di opsi A dan B yang memakai kata saja! Dalam soal TWK ketatanegaraan, kata mutlak seperti saja hampir selalu salah karena sistem kita menganut checks and balances. Mari kita bedah pakai metode pasal berpasangan di Pasal 20 UUD 1945. Memang di ayat satu disebutkan DPR memegang kekuasaan membentuk undang-undang. Namun di ayat dua langsung dikunci: setiap rancangan undang-undang dibahas oleh DPR dan Presiden untuk mendapat persetujuan bersama. Artinya, kalau salah satu tidak setuju, RUU itu tidak bisa disahkan menjadi undang-undang. Jadi di papan tulis kita tulis rumusnya: DPR bersama Presiden. Jawaban yang paling tepat adalah C.'}, {src:'assets/audio/vo-07.mp3', at: 336.65, teks:'Itu dia lima soal TWK lengkap dengan dua metode pengerjaannya. Cek lagi catatanmu: satu D, dua B, tiga B, empat B, dan lima C. Kalau mau lanjut ke bagian dua untuk bedah lima soal TIU hitungan cepat, tulis lanjut di kolom komentar. Sampai ketemu di kelas berikutnya!'}],
+    sfx: [],
+    music: null
+  },
+
+  build(tl) {
+    tl.to({}, { duration: 357, ease: 'none' }, 0);
+  },
+
+  frame(t) {
+    window.setWaktu(t);
+  }
+};

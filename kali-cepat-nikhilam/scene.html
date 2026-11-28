@@ -1,0 +1,1502 @@
+<!--@TITLE Kali Cepat Perkalian Dekat 100 (Nikhilam)-->
+<!--@RASIO 9:16-->
+<!--@HEAD-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+#stage{background:#F8F7F2;font-family:'Gochi Hand',cursive,system-ui,-apple-system,sans-serif}
+</style>
+<!--@BODY-->
+<!--@SCRIPT-->
+var papanCv  = kanvas(W, H, $('#stage'));
+var papanCtx = papanCv.getContext('2d');
+
+var PAPAN_FONT = "'Gochi Hand', cursive, system-ui, -apple-system, sans-serif";
+var PAPAN_PAL = {
+  kertas:     '#F8F7F2',
+  kisi:       'rgba(30, 41, 59, 0.065)',
+  tinta:      '#1E293B',
+  tintaMuda:  '#475569',
+  biru:       '#1D4ED8',
+  ungu:       '#6D28D9',
+  merah:      '#DC2626',
+  hijau:      '#15803D',
+  stabilo:    'rgba(250, 204, 21, 0.56)'
+};
+
+// Intro Klebet 8 detik di depan. Semua timing papan digeser sebesar ini.
+var T_INTRO = 8.0;
+
+// Helper sinkronisasi langsung dengan window.KATA
+var papanKataCari = function(frasa, minIdx) {
+  var list = (typeof window !== 'undefined' && Array.isArray(window.KATA)) ? window.KATA : [];
+  var bersih = function(w) { return String(w || '').toLowerCase().replace(/[^a-z0-9\-]/g, ''); };
+  var target = frasa.toLowerCase().split(/\s+/).map(bersih);
+  var startIdx = minIdx || 0;
+  for (var i = startIdx; i <= list.length - target.length; i++) {
+    var cocok = true;
+    for (var j = 0; j < target.length; j++) {
+      if (bersih(list[i + j].w || list[i + j].word) !== target[j]) {
+        cocok = false;
+        break;
+      }
+    }
+    if (cocok) {
+      var first = list[i];
+      var last = list[i + target.length - 1];
+      var t0 = typeof first.t === 'number' ? first.t : (first.start || 0);
+      var t1 = typeof last.e === 'number' ? last.e : (last.end || (t0 + 1.5));
+      return { idx: i, t: t0, e: t1, dur: Math.max(0.6, t1 - t0) };
+    }
+  }
+  return null;
+};
+
+var papanKataRange = function(frasa, minIdx, fallbackT, fallbackDur) {
+  var hit = papanKataCari(frasa, minIdx);
+  if (hit) return hit;
+  return { idx: minIdx || 0, t: fallbackT, e: fallbackT + fallbackDur, dur: fallbackDur };
+};
+
+// Peta timestamp presisi dari window.KATA (dengan fallback nilai terkalibrasi)
+var K_92x97   = papanKataRange('sembilan puluh dua kali sembilan puluh tujuh', 0, 3.537, 2.22);
+var K_NIKHIL  = papanKataRange('nikhilam', K_92x97.idx, 16.123, 1.8);
+var K_PERHAT  = papanKataRange('perhatiin pelan-pelan', K_NIKHIL.idx, 19.904, 2.0);
+
+var K_S2_BASE = papanKataRange('caranya gampang banget', K_PERHAT.idx, 23.11, 2.0);
+var K_S2_L1   = papanKataRange('pertama seratus kurang sembilan puluh dua itu delapan', K_S2_BASE.idx, 27.359, 2.86);
+var K_S2_L2   = papanKataRange('kedua seratus kurang sembilan puluh tujuh itu tiga', K_S2_L1.idx, 30.621, 2.78);
+var K_S2_SUM  = papanKataRange('delapan tambah tiga sama dengan sebelas', K_S2_L2.idx, 36.46, 1.98);
+var K_S2_DEP  = papanKataRange('seratus kurang sebelas hasilnya delapan puluh sembilan', K_S2_SUM.idx, 41.695, 2.52);
+var K_S2_BLK  = papanKataRange('delapan kali tiga sama dengan dua puluh empat', K_S2_DEP.idx, 47.717, 2.44);
+var K_S2_GAB  = papanKataRange('delapan puluh sembilan di depan dan dua puluh empat di belakang', K_S2_BLK.idx, 52.516, 3.32);
+var K_S2_HSL  = papanKataRange('jadinya delapan ribu sembilan ratus dua puluh empat', K_S2_GAB.idx, 56.055, 2.6);
+var K_S2_KNC  = papanKataRange('jadi kuncinya cuma selisih jumlahkan lalu gabung depan belakang', K_S2_HSL.idx, 60.739, 3.45);
+var K_S2_NXT  = papanKataRange('yuk kita tes di soal berikutnya', K_S2_KNC.idx, 64.588, 1.69);
+
+var K_S3_BASE = papanKataRange('sekarang kita cobain pelan-pelan ke soal kedua', K_S2_NXT.idx, 67.73, 2.0);
+var K_S3_Q    = papanKataRange('sembilan puluh empat kali sembilan puluh lima', K_S3_BASE.idx, 70.007, 2.29);
+var K_S3_SUM  = papanKataRange('enam tambah lima sama dengan sebelas', K_S3_Q.idx, 75.406, 1.9);
+var K_S3_DEP  = papanKataRange('seratus kurang sebelas dapat delapan puluh sembilan', K_S3_SUM.idx, 78.945, 2.45);
+var K_S3_BLK  = papanKataRange('enam kali lima hasilnya tiga puluh', K_S3_DEP.idx, 83.413, 1.88);
+var K_S3_HSL  = papanKataRange('delapan ribu sembilan ratus tiga puluh', K_S3_BLK.idx, 87.384, 1.97);
+var K_S3_POL  = papanKataRange('polanya sama persis kayak soal pertama', K_S3_HSL.idx, 90.638, 1.91);
+
+var K_S4_BASE = papanKataRange('nah sekarang giliran lo nih', K_S3_POL.idx, 94.0, 2.0);
+var K_S4_Q    = papanKataRange('sembilan puluh sembilan kali sembilan puluh dua', K_S4_BASE.idx, 96.648, 2.3);
+var K_S4_L1   = papanKataRange('seratus kurang sembilan puluh sembilan itu satu', K_S4_Q.idx, 104.86, 2.36);
+var K_S4_L2   = papanKataRange('seratus kurang sembilan puluh dua itu delapan', K_S4_L1.idx, 107.68, 2.29);
+var K_S4_BOX  = papanKataRange('dua digit depan sama dua digit belakangnya', K_S4_L2.idx, 111.372, 2.15);
+var K_S4_CTA  = papanKataRange('tulis jawaban lo di kolom komentar ya', K_S4_BOX.idx, 115.511, 2.06);
+
+var K_S5_BASE = papanKataRange('biar makin nempel', K_S4_CTA.idx, 119.02, 2.0);
+var K_S5_1    = papanKataRange('langkah pertama cari selisih tiap angka dari seratus', K_S5_BASE.idx, 123.619, 2.82);
+var K_S5_2    = papanKataRange('langkah kedua jumlahkan selisihnya', K_S5_1.idx, 126.84, 1.68);
+var K_S5_3    = papanKataRange('langkah ketiga seratus kurang jumlah buat bagian depan lalu kali selisih buat bagian belakang', K_S5_2.idx, 128.919, 4.91);
+var K_S5_CTA  = papanKataRange('ikutin terus akun ini buat trik matematika seru lainnya', K_S5_3.idx, 139.838, 2.9);
+
+var T_B1_END = K_S2_BASE.t - 0.35;
+var T_B2_END = K_S3_BASE.t - 0.35;
+var T_B3_END = K_S4_BASE.t - 0.35;
+var T_B4_END = K_S5_BASE.t - 0.35;
+var T_B5_END = 163.5;
+
+var papanClamp = function(v, a, b) {
+  return v < a ? a : v > b ? b : v;
+};
+
+var papanEaseOut = function(x) {
+  var t = papanClamp(x, 0, 1);
+  return 1 - Math.pow(1 - t, 3);
+};
+
+var papanEaseInOut = function(x) {
+  var t = papanClamp(x, 0, 1);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+};
+
+var papanPop = function(x) {
+  var t = papanClamp(x, 0, 1);
+  var c1 = 1.70158;
+  var c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+};
+
+var papanLayerCv  = document.createElement('canvas');
+var papanLayerCtx = papanLayerCv.getContext('2d');
+
+var papanCharCv  = document.createElement('canvas');
+var papanCharCtx = papanCharCv.getContext('2d');
+
+var papanPastikanCanvas = function(w, h) {
+  if (papanLayerCv.width !== w || papanLayerCv.height !== h) {
+    papanLayerCv.width = w;
+    papanLayerCv.height = h;
+  }
+  if (papanCharCv.width !== w || papanCharCv.height !== h) {
+    papanCharCv.width = w;
+    papanCharCv.height = h;
+  }
+};
+
+var papanGambarUjungPena = function(c, x, y, warna, miring) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(miring || -0.52);
+
+  c.fillStyle = 'rgba(15, 23, 42, 0.14)';
+  c.beginPath();
+  c.ellipse(6, 10, 16, 7, 0, 0, Math.PI * 2);
+  c.fill();
+
+  c.fillStyle = '#334155';
+  c.beginPath();
+  c.roundRect(10, -11, 86, 22, 8);
+  c.fill();
+
+  c.fillStyle = warna || PAPAN_PAL.tinta;
+  c.fillRect(28, -11, 14, 22);
+
+  c.fillStyle = '#CBD5E1';
+  c.beginPath();
+  c.moveTo(12, -8);
+  c.lineTo(2, -5);
+  c.lineTo(2, 5);
+  c.lineTo(12, 8);
+  c.closePath();
+  c.fill();
+
+  c.fillStyle = warna || PAPAN_PAL.tinta;
+  c.beginPath();
+  c.moveTo(3, -4);
+  c.lineTo(-5, 0);
+  c.lineTo(3, 4);
+  c.closePath();
+  c.fill();
+
+  c.restore();
+};
+
+var papanGambarPenghapus = function(c, x, y, prog) {
+  var p = papanEaseInOut(prog);
+  if (p <= 0.001 || p >= 0.998) return;
+
+  var sweepY = y + Math.sin(p * Math.PI * 10) * 18;
+  c.save();
+  c.translate(x, sweepY);
+  c.rotate(-0.08);
+
+  c.fillStyle = 'rgba(248, 247, 242, 0.78)';
+  c.beginPath();
+  c.ellipse(0, 12, 145, 36, 0, 0, Math.PI * 2);
+  c.fill();
+
+  c.fillStyle = '#1E293B';
+  c.beginPath();
+  c.roundRect(-115, -42, 230, 44, 12);
+  c.fill();
+
+  c.fillStyle = '#64748B';
+  c.fillRect(-95, -24, 190, 8);
+
+  c.fillStyle = '#94A3B8';
+  c.beginPath();
+  c.roundRect(-112, 0, 224, 24, 6);
+  c.fill();
+
+  c.fillStyle = 'rgba(30, 41, 59, 0.25)';
+  c.fillRect(-85, 8, 170, 10);
+
+  c.restore();
+};
+
+var papanGambarLatar = function(c, t, idxAktif) {
+  c.fillStyle = PAPAN_PAL.kertas;
+  c.fillRect(0, 0, W, H);
+
+  c.save();
+  var gridStep = 96;
+  c.strokeStyle = PAPAN_PAL.kisi;
+  c.lineWidth = 1.5;
+
+  for (var gx = 0; gx <= W; gx += gridStep) {
+    c.beginPath();
+    c.moveTo(gx, 0);
+    c.lineTo(gx, H);
+    c.stroke();
+  }
+  for (var gy = 0; gy <= H; gy += gridStep) {
+    c.beginPath();
+    c.moveTo(0, gy);
+    c.lineTo(W, gy);
+    c.stroke();
+  }
+
+  c.strokeStyle = 'rgba(30, 41, 59, 0.14)';
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(36, 92);
+  c.lineTo(W - 36, 92);
+  c.moveTo(36, H - 150);
+  c.lineTo(W - 36, H - 150);
+  c.stroke();
+
+  for (var k = 0; k < 5; k++) {
+    var dx = W * 0.5 + (k - 2) * 44;
+    var dy = 62;
+    c.fillStyle = k === idxAktif ? PAPAN_PAL.biru : 'rgba(30, 41, 59, 0.22)';
+    c.beginPath();
+    c.arc(dx, dy, k === idxAktif ? 9 : 6, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.restore();
+};
+
+var papanStabilo = function(c, x, y, w, h, prog, miring) {
+  var p = papanEaseInOut(prog);
+  if (p <= 0.001) return;
+  c.save();
+  c.translate(x, y);
+  c.rotate(miring || -0.03);
+  c.fillStyle = PAPAN_PAL.stabilo;
+  c.beginPath();
+  var drawW = w * p;
+  c.roundRect(-w * 0.5, -h * 0.5, drawW, h, 14);
+  c.fill();
+  c.restore();
+
+  if (p < 0.995) {
+    var rad = miring || -0.03;
+    var localTipX = -w * 0.5 + drawW;
+    var localTipY = Math.sin(p * Math.PI * 2) * 4;
+    var wx = x + localTipX * Math.cos(rad) - localTipY * Math.sin(rad);
+    var wy = y + localTipX * Math.sin(rad) + localTipY * Math.cos(rad);
+    papanGambarUjungPena(c, wx, wy, '#EAB308', -0.45);
+  }
+};
+
+var papanGarisMerah = function(c, x1, y1, x2, y2, prog) {
+  var p = papanEaseInOut(prog);
+  if (p <= 0.001) return;
+  var cx = x1 + (x2 - x1) * p;
+  var cy = y1 + (y2 - y1) * p;
+  c.save();
+  c.strokeStyle = PAPAN_PAL.merah;
+  c.lineWidth = 8;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(x1, y1);
+  c.quadraticCurveTo((x1 + cx) * 0.5, y1 + 8, cx, cy);
+  c.stroke();
+
+  if (p > 0.35) {
+    var p2 = papanEaseInOut((p - 0.35) / 0.65);
+    var cx2 = x1 + 10 + ((x2 - x1 - 10) * p2);
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(x1 + 10, y1 + 14);
+    c.lineTo(cx2, cy + 14);
+    c.stroke();
+  }
+  c.restore();
+
+  if (p < 0.995) {
+    papanGambarUjungPena(c, cx, cy, PAPAN_PAL.merah, -0.55);
+  }
+};
+
+var papanPanah = function(c, x1, y1, x2, y2, prog, warna) {
+  var p = papanEaseInOut(prog);
+  if (p <= 0.001) return;
+  var ex = x1 + (x2 - x1) * p;
+  var ey = y1 + (y2 - y1) * p;
+
+  c.save();
+  c.strokeStyle = warna || PAPAN_PAL.biru;
+  c.fillStyle = warna || PAPAN_PAL.biru;
+  c.lineWidth = 6;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  var mx = (x1 + ex) * 0.5;
+  var my = (y1 + ey) * 0.5 - 18;
+
+  c.beginPath();
+  c.moveTo(x1, y1);
+  c.quadraticCurveTo(mx, my, ex, ey);
+  c.stroke();
+
+  if (p > 0.72) {
+    var ang = Math.atan2(ey - my, ex - mx);
+    var headLen = 22;
+    c.beginPath();
+    c.moveTo(ex, ey);
+    c.lineTo(ex - headLen * Math.cos(ang - 0.45), ey - headLen * Math.sin(ang - 0.45));
+    c.lineTo(ex - headLen * Math.cos(ang + 0.45), ey - headLen * Math.sin(ang + 0.45));
+    c.closePath();
+    c.fill();
+  }
+  c.restore();
+
+  if (p < 0.995) {
+    papanGambarUjungPena(c, ex, ey, warna || PAPAN_PAL.biru, -0.5);
+  }
+};
+
+var papanTulisDetail = function(c, teks, x, y, t, tMulai, durasi, opsi) {
+  var elapsed = t - tMulai;
+  if (elapsed <= 0) return;
+
+  var totalDur = Math.max(0.5, durasi || 2.4);
+  var rawProg = papanClamp(elapsed / totalDur, 0, 1);
+
+  var ukuran = (opsi && opsi.ukuran) || 64;
+  var warna  = (opsi && opsi.warna)  || PAPAN_PAL.tinta;
+  var align  = (opsi && opsi.align)  || 'center';
+
+  papanPastikanCanvas(W, H);
+  var cc = papanCharCtx;
+
+  cc.save();
+  cc.font = ukuran + 'px ' + PAPAN_FONT;
+  cc.textBaseline = 'middle';
+  cc.textAlign = 'left';
+
+  var chars = teks.split('');
+  var totalW = cc.measureText(teks).width;
+  var cursorX = align === 'center' ? x - totalW * 0.5 : align === 'right' ? x - totalW : x;
+
+  var aktifPenX = null;
+  var aktifPenY = null;
+
+  var n = chars.length;
+  for (var i = 0; i < n; i++) {
+    var ch = chars[i];
+    var chW = cc.measureText(ch).width;
+
+    var slotStart = i / n;
+    var slotEnd = (i + 1) / n;
+
+    if (rawProg >= slotStart) {
+      var localP = papanClamp((rawProg - slotStart) / Math.max(0.0001, slotEnd - slotStart), 0, 1);
+      var ep = papanEaseInOut(localP);
+
+      if (ch.trim() === '') {
+        cursorX += chW;
+        continue;
+      }
+
+      cc.clearRect(0, 0, W, H);
+      cc.save();
+      cc.fillStyle = warna;
+      cc.fillText(ch, cursorX, y);
+
+      var boxLeft = cursorX - 8;
+      var boxRight = cursorX + chW + 10;
+      var boxTop = y - ukuran * 0.68;
+      var boxH = ukuran * 1.36;
+
+      var sweepX = boxLeft + (boxRight - boxLeft) * ep;
+      var strokeWaveY = y + Math.sin(ep * Math.PI * 3 + i) * (ukuran * 0.28);
+
+      cc.globalCompositeOperation = 'destination-in';
+      var grad = cc.createLinearGradient(sweepX - 24, 0, sweepX + 8, 0);
+      grad.addColorStop(0, 'rgba(0,0,0,1)');
+      grad.addColorStop(0.7, 'rgba(0,0,0,0.85)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      cc.fillStyle = grad;
+      cc.fillRect(boxLeft - 12, boxTop, (sweepX - boxLeft) + 20, boxH);
+      cc.restore();
+
+      c.drawImage(papanCharCv, 0, 0);
+
+      if (localP < 0.99) {
+        aktifPenX = sweepX;
+        aktifPenY = strokeWaveY;
+      }
+    }
+
+    cursorX += chW;
+  }
+
+  cc.restore();
+
+  if (aktifPenX !== null && aktifPenY !== null) {
+    papanGambarUjungPena(c, aktifPenX, aktifPenY, warna, -0.52);
+  }
+};
+
+// IDE 1 · BUKA SOAL (92 x 97) — dikendalikan langsung oleh timestamp kata.js
+var papanIde1 = function(c, t) {
+  papanTulisDetail(c, 'KALI CEPAT', W * 0.5, 225, t, T_INTRO + 0.5, 2.0, {
+    ukuran: 108,
+    warna: PAPAN_PAL.biru,
+    align: 'center'
+  });
+
+  papanGarisMerah(c, W * 0.5 - 230, 292, W * 0.5 + 230, 292, (t - (T_INTRO + 2.6)) / 1.1);
+
+  papanStabilo(c, W * 0.5 + 285, 620, 150, 175, (t - (K_92x97.e - 0.3)) / 1.0, -0.06);
+
+  papanTulisDetail(c, '92 x 97 = ', W * 0.5 - 35, 620, t, K_92x97.t, K_92x97.dur, {
+    ukuran: 136,
+    warna: PAPAN_PAL.tinta,
+    align: 'center'
+  });
+
+  var pTanya = papanPop((t - K_92x97.e) / 0.8);
+  if (pTanya > 0.001) {
+    c.save();
+    c.translate(W * 0.5 + 285, 620);
+    c.scale(pTanya, pTanya);
+    c.font = '136px ' + PAPAN_FONT;
+    c.textBaseline = 'middle';
+    c.textAlign = 'center';
+    c.fillStyle = PAPAN_PAL.merah;
+    c.fillText('?', 0, 0);
+    c.restore();
+  }
+
+  papanTulisDetail(c, 'selisih dari 100', W * 0.5, 920, t, K_NIKHIL.t - 1.2, 2.2, {
+    ukuran: 62,
+    warna: PAPAN_PAL.tintaMuda,
+    align: 'center'
+  });
+};
+
+// IDE 2 · AJARKAN METODE PERLAHAN + PENJELASAN PENGUAT & JEDA TRANSISI
+var papanIde2 = function(c, t) {
+  if (t < T_B1_END) return;
+
+  papanTulisDetail(c, '100 - 92 = 8', W * 0.5 - 120, 225, t, K_S2_L1.t, K_S2_L1.dur, {
+    ukuran: 70,
+    warna: PAPAN_PAL.tinta,
+    align: 'center'
+  });
+
+  papanTulisDetail(c, '100 - 97 = 3', W * 0.5 - 120, 325, t, K_S2_L2.t, K_S2_L2.dur, {
+    ukuran: 70,
+    warna: PAPAN_PAL.tinta,
+    align: 'center'
+  });
+
+  papanPanah(c, W * 0.5 + 95, 230, W * 0.5 + 145, 415, (t - (K_S2_SUM.t - 1.6)) / 1.1, PAPAN_PAL.biru);
+  papanPanah(c, W * 0.5 + 95, 330, W * 0.5 + 145, 430, (t - (K_S2_SUM.t - 0.9)) / 1.1, PAPAN_PAL.biru);
+
+  papanTulisDetail(c, '8 + 3 = 11', W * 0.5 - 110, 430, t, K_S2_SUM.t, K_S2_SUM.dur, {
+    ukuran: 74,
+    warna: PAPAN_PAL.ungu,
+    align: 'center'
+  });
+
+  papanStabilo(c, W * 0.5 + 150, 555, 125, 84, (t - (K_S2_DEP.e - 0.8)) / 0.9, -0.03);
+  papanTulisDetail(c, '100 - 11 = 89', W * 0.5 - 60, 555, t, K_S2_DEP.t, K_S2_DEP.dur, {
+    ukuran: 74,
+    warna: PAPAN_PAL.tinta,
+    align: 'center'
+  });
+
+  papanTulisDetail(c, '8 x 3 = 24', W * 0.5 - 60, 665, t, K_S2_BLK.t, K_S2_BLK.dur, {
+    ukuran: 74,
+    warna: PAPAN_PAL.hijau,
+    align: 'center'
+  });
+
+  papanTulisDetail(c, '89 | 24', W * 0.5 - 160, 825, t, K_S2_GAB.t, K_S2_GAB.dur, {
+    ukuran: 94,
+    warna: PAPAN_PAL.ungu,
+    align: 'center'
+  });
+
+  papanTulisDetail(c, '= 8924', W * 0.5 + 155, 825, t, K_S2_HSL.t, K_S2_HSL.dur, {
+    ukuran: 96,
+    warna: PAPAN_PAL.merah,
+    align: 'center'
+  });
+
+  papanGarisMerah(c, W * 0.5 + 45, 882, W * 0.5 + 295, 882, (t - K_S2_HSL.e) / 1.1);
+
+  // Penjelasan penguat setelah soal pertama selesai + jeda sebelum hapus papan
+  papanStabilo(c, W * 0.5, 1020, 740, 108, (t - K_S2_KNC.t) / 1.2, -0.015);
+  papanTulisDetail(c, 'selisih -> jumlah -> gabung', W * 0.5, 1020, t, K_S2_KNC.t + 0.4, K_S2_KNC.dur, {
+    ukuran: 64,
+    warna: PAPAN_PAL.biru,
+    align: 'center'
+  });
+
+  papanTulisDetail(c, 'lanjut soal ke-2...', W * 0.5, 1140, t, K_S2_NXT.t, K_S2_NXT.dur, {
+    ukuran: 58,
+    warna: PAPAN_PAL.tintaMuda,
+    align: 'center'
+  });
+};
+
+// IDE 3 · SOAL 2 DIKERJAKAN PERLAHAN (94 x 95)
+var papanIde3 = function(c, t) {
+  if (t < T_B2_END) return;
+
+  papanTulisDetail(c, '94 x 95 = ?', W * 0.5, 225, t, K_S3_Q.t, K_S3_Q.dur, {
+    ukuran: 106,
+    warna: PAPAN_PAL.biru,
+    align: 'center'
+  });
+
+  papanTulisDetail(c, '6 + 5 = 11', W * 0.5, 385, t, K_S3_SUM.t, K_S3_SUM.dur, {
+    ukuran: 78,
+    warna: PAPAN_PAL.tinta,
+    align: 'center'
+  });
+
+  papanTulisDetail(c, '100 - 11 = 89', W * 0.5, 515, t, K_S3_DEP.t, K_S3_DEP.dur, {
+    ukuran: 78,
+    warna: PAPAN_PAL.ungu,
+    align: 'center'
+  });
+
+  papanTulisDetail(c, '6 x 5 = 30', W * 0.5, 645, t, K_S3_BLK.t, K_S3_BLK.dur, {
+    ukuran: 78,
+    warna: PAPAN_PAL.hijau,
+    align: 'center'
+  });
+
+  papanTulisDetail(c, '= 8930', W * 0.5, 805, t, K_S3_HSL.t, K_S3_HSL.dur, {
+    ukuran: 114,
+    warna: PAPAN_PAL.merah,
+    align: 'center'
+  });
+
+  papanGarisMerah(c, W * 0.5 - 165, 872, W * 0.5 + 195, 872, (t - K_S3_HSL.e) / 1.1);
+
+  papanTulisDetail(c, 'polanya sama', W * 0.5, 995, t, K_S3_POL.t, K_S3_POL.dur, {
+    ukuran: 64,
+    warna: PAPAN_PAL.tintaMuda,
+    align: 'center'
+  });
+};
+
+// IDE 4 · SOAL 3 UNTUK AUDIENS (99 x 92)
+var papanIde4 = function(c, t) {
+  if (t < T_B3_END) return;
+
+  papanTulisDetail(c, '99 x 92 = ?', W * 0.5, 225, t, K_S4_Q.t, K_S4_Q.dur, {
+    ukuran: 108,
+    warna: PAPAN_PAL.biru,
+    align: 'center'
+  });
+
+  papanTulisDetail(c, '100 - 99 = 1', W * 0.5, 375, t, K_S4_L1.t, K_S4_L1.dur, {
+    ukuran: 72,
+    warna: PAPAN_PAL.tinta,
+    align: 'center'
+  });
+
+  papanTulisDetail(c, '100 - 92 = 8', W * 0.5, 475, t, K_S4_L2.t, K_S4_L2.dur, {
+    ukuran: 72,
+    warna: PAPAN_PAL.tinta,
+    align: 'center'
+  });
+
+  var pKotak1 = papanPop((t - K_S4_BOX.t) / 0.9);
+  var pKotak2 = papanPop((t - (K_S4_BOX.t + 1.1)) / 0.9);
+  var boxW = 240;
+  var boxH = 210;
+  var boxY = 570;
+
+  if (pKotak1 > 0.001) {
+    var x1 = W * 0.5 - 270;
+    c.save();
+    c.translate(x1 + boxW * 0.5, boxY + boxH * 0.5);
+    c.scale(pKotak1, pKotak1);
+    c.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    c.strokeStyle = PAPAN_PAL.ungu;
+    c.lineWidth = 6;
+    c.beginPath();
+    c.roundRect(-boxW * 0.5, -boxH * 0.5, boxW, boxH, 24);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = PAPAN_PAL.ungu;
+    c.font = '112px ' + PAPAN_FONT;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('?', 0, 6);
+    c.restore();
+  }
+
+  if (pKotak2 > 0.001) {
+    var x2 = W * 0.5 + 30;
+    c.save();
+    c.translate(x2 + boxW * 0.5, boxY + boxH * 0.5);
+    c.scale(pKotak2, pKotak2);
+    c.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    c.strokeStyle = PAPAN_PAL.biru;
+    c.lineWidth = 6;
+    c.beginPath();
+    c.roundRect(-boxW * 0.5, -boxH * 0.5, boxW, boxH, 24);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = PAPAN_PAL.biru;
+    c.font = '112px ' + PAPAN_FONT;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('?', 0, 6);
+    c.restore();
+  }
+
+  papanTulisDetail(c, 'coba di komentar', W * 0.5, 920, t, K_S4_CTA.t, K_S4_CTA.dur, {
+    ukuran: 72,
+    warna: PAPAN_PAL.merah,
+    align: 'center'
+  });
+};
+
+// IDE 5 · RANGKUM + CTA
+var papanIde5 = function(c, t) {
+  if (t < T_B4_END) return;
+
+  papanTulisDetail(c, '1. selisih dari 100', W * 0.5, 255, t, K_S5_1.t, K_S5_1.dur, {
+    ukuran: 70,
+    warna: PAPAN_PAL.tinta,
+    align: 'center'
+  });
+
+  papanTulisDetail(c, '2. jumlahkan selisihnya', W * 0.5, 375, t, K_S5_2.t, K_S5_2.dur, {
+    ukuran: 70,
+    warna: PAPAN_PAL.ungu,
+    align: 'center'
+  });
+
+  papanTulisDetail(c, '3. 100 - jumlah | kali selisih', W * 0.5, 495, t, K_S5_3.t, K_S5_3.dur, {
+    ukuran: 68,
+    warna: PAPAN_PAL.biru,
+    align: 'center'
+  });
+
+  var pCta = papanPop((t - K_S5_CTA.t) / 0.9);
+  if (pCta > 0.001) {
+    var ctaX = W * 0.5 - 45;
+    var ctaY = 770;
+    c.save();
+    c.translate(ctaX, ctaY);
+    c.scale(pCta, pCta);
+    c.font = '82px ' + PAPAN_FONT;
+    c.fillStyle = PAPAN_PAL.merah;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('ikut untuk trik lain', 0, 0);
+
+    var rArc = 42;
+    var ax = 365;
+    var ay = 0;
+    c.save();
+    c.translate(ax, ay);
+    c.rotate((t - K_S5_CTA.t) * 1.8);
+    c.strokeStyle = PAPAN_PAL.merah;
+    c.fillStyle = PAPAN_PAL.merah;
+    c.lineWidth = 6;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.arc(0, 0, rArc, 0.2, Math.PI * 1.65);
+    c.stroke();
+
+    var tipAng = Math.PI * 1.65 + Math.PI * 0.5;
+    var tx = Math.cos(tipAng) * rArc;
+    var ty = Math.sin(tipAng) * rArc;
+    c.beginPath();
+    c.moveTo(tx, ty);
+    c.lineTo(tx - 16, ty - 8);
+    c.lineTo(tx - 6, ty + 14);
+    c.closePath();
+    c.fill();
+    c.restore();
+
+    c.restore();
+  }
+};
+
+var papanRenderDenganHapus = function(c, drawFn, t, tMulai, tSelesai, tHapusMulai, tHapusSelesai) {
+  if (t < tMulai || t > tHapusSelesai) return;
+
+  papanPastikanCanvas(W, H);
+  var lc = papanLayerCtx;
+  lc.clearRect(0, 0, W, H);
+  drawFn(lc, t);
+
+  if (t >= tHapusMulai) {
+    var eraseP = papanEaseInOut(papanClamp((t - tHapusMulai) / Math.max(0.001, tHapusSelesai - tHapusMulai), 0, 1));
+    var boardTop = 92;
+    var boardBottom = H - 150;
+    var eraseLineY = boardTop + (boardBottom - boardTop) * eraseP;
+
+    lc.save();
+    lc.globalCompositeOperation = 'destination-out';
+    var grad = lc.createLinearGradient(0, eraseLineY - 28, 0, eraseLineY + 18);
+    grad.addColorStop(0, 'rgba(0,0,0,1)');
+    grad.addColorStop(0.65, 'rgba(0,0,0,0.65)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    lc.fillStyle = grad;
+    lc.fillRect(0, 0, W, eraseLineY + 24);
+    lc.restore();
+
+    c.drawImage(papanLayerCv, 0, 0);
+
+    var eraserX = W * 0.5 + Math.sin(eraseP * Math.PI * 7) * 240;
+    papanGambarPenghapus(c, eraserX, eraseLineY, eraseP);
+  } else {
+    c.drawImage(papanLayerCv, 0, 0);
+  }
+};
+
+// ===== INTRO KLEBET (prepend 8 detik) =====
+// Diambil dari proyek intro-klebet. Timing internal 0..8, di-offset oleh T_INTRO.
+var klebetCv = document.createElement('canvas');
+klebetCv.width = W;
+klebetCv.height = H;
+var klebetCtx = klebetCv.getContext('2d');
+
+var KLEBET_FONT_UTAMA = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+var KLEBET_FONT_MONO  = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace";
+
+var KLEBET_P = {
+  bgGelap:    '#09090B',
+  unguUtama:  '#8B5CF6',
+  unguTerang: '#A78BFA',
+  cyanAksen:  '#38BDF8',
+  hijauKode:  '#34D399',
+  putih:      '#FAFAFA',
+  abuTerang:  '#D4D4D8',
+  kartu:      'rgba(18, 17, 26, 0.88)'
+};
+
+var klebetClamp01 = function(v) {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+};
+
+var klebetEaseOutCubic = function(x) {
+  var t = klebetClamp01(x);
+  return 1 - Math.pow(1 - t, 3);
+};
+
+var klebetEaseOutBack = function(x) {
+  var t = klebetClamp01(x);
+  var c1 = 1.70158;
+  var c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+};
+
+var klebetKotakBulat = function(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.lineTo(x + w - r, y);
+  c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r);
+  c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r);
+  c.quadraticCurveTo(x, y, x + r, y);
+  c.closePath();
+};
+
+var klebetKalimatAnimasi = function(c, opsi) {
+  var teks       = opsi.teks;
+  var x          = opsi.x;
+  var y          = opsi.y;
+  var t          = opsi.t;
+  var tMulai     = opsi.tMulai;
+  var jedaKata   = opsi.jedaKata !== undefined ? opsi.jedaKata : 0.12;
+  var durasiKata = opsi.durasiKata !== undefined ? opsi.durasiKata : 0.38;
+  var font       = opsi.font;
+  var warna      = opsi.warna;
+  var align      = opsi.align || 'center';
+  var geserY     = opsi.geserY !== undefined ? opsi.geserY : 18;
+
+  var kataList = teks.split(' ');
+  c.save();
+  c.font = font;
+  c.textBaseline = 'middle';
+
+  var spasi = c.measureText(' ').width;
+  var lebarKata = kataList.map(function(k) { return c.measureText(k).width; });
+  var totalLebar = lebarKata.reduce(function(a, b) { return a + b; }, 0) + spasi * (kataList.length - 1);
+
+  var curX = x;
+  if (align === 'center') {
+    curX = x - totalLebar * 0.5;
+  } else if (align === 'right') {
+    curX = x - totalLebar;
+  }
+
+  c.textAlign = 'left';
+
+  for (var i = 0; i < kataList.length; i++) {
+    var start = tMulai + i * jedaKata;
+    var raw = klebetClamp01((t - start) / durasiKata);
+    var prog = klebetEaseOutCubic(raw);
+
+    if (prog > 0.001) {
+      var offsetY = (1 - prog) * geserY;
+      var skala = 0.92 + 0.08 * prog;
+      var wKata = lebarKata[i];
+
+      c.save();
+      c.globalAlpha = prog;
+      c.translate(curX + wKata * 0.5, y + offsetY);
+      c.scale(skala, skala);
+      c.fillStyle = warna;
+      c.fillText(kataList[i], -wKata * 0.5, 0);
+      c.restore();
+    }
+
+    curX += lebarKata[i] + spasi;
+  }
+
+  c.restore();
+};
+
+var klebetHurufAnimasi = function(c, opsi) {
+  var teks        = opsi.teks;
+  var x           = opsi.x;
+  var y           = opsi.y;
+  var t           = opsi.t;
+  var tMulai      = opsi.tMulai;
+  var jedaHuruf   = opsi.jedaHuruf !== undefined ? opsi.jedaHuruf : 0.06;
+  var durasiHuruf = opsi.durasiHuruf !== undefined ? opsi.durasiHuruf : 0.4;
+  var font        = opsi.font;
+  var warna       = opsi.warna;
+  var geserY      = opsi.geserY !== undefined ? opsi.geserY : 26;
+
+  var hurufList = teks.split('');
+  c.save();
+  c.font = font;
+  c.textBaseline = 'middle';
+  c.textAlign = 'left';
+
+  var lebarHuruf = hurufList.map(function(h) { return c.measureText(h).width; });
+  var totalLebar = lebarHuruf.reduce(function(a, b) { return a + b; }, 0);
+  var curX = x - totalLebar * 0.5;
+
+  for (var i = 0; i < hurufList.length; i++) {
+    var start = tMulai + i * jedaHuruf;
+    var raw = klebetClamp01((t - start) / durasiHuruf);
+    var prog = klebetEaseOutBack(raw);
+    var alpha = klebetEaseOutCubic(raw);
+
+    if (alpha > 0.001) {
+      var offsetY = (1 - prog) * geserY;
+      var skala = 0.78 + 0.22 * prog;
+      var wH = lebarHuruf[i];
+
+      c.save();
+      c.globalAlpha = alpha;
+      c.translate(curX + wH * 0.5, y + offsetY);
+      c.scale(skala, skala);
+      c.fillStyle = warna;
+      c.fillText(hurufList[i], -wH * 0.5, 0);
+      c.restore();
+    }
+
+    curX += lebarHuruf[i];
+  }
+
+  c.restore();
+};
+
+// Background hidup: Nebula bergerak, Perspective Cyber Grid, Matrix Code Rain,
+// Circuit PCB Trace dengan packet bercahaya + trail, dan Constellation Nodes
+var klebetLatar = function(c, t) {
+  // 1. Gradien dasar + nebula ungu & cyan yang bergerak bernapas
+  var g = c.createRadialGradient(W * 0.5, H * 0.35, 30, W * 0.5, H * 0.5, H * 0.85);
+  g.addColorStop(0, '#22163D');
+  g.addColorStop(0.5, '#100C1C');
+  g.addColorStop(1, '#060609');
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, H);
+
+  var orb1X = W * 0.28 + Math.sin(t * 0.9) * 140;
+  var orb1Y = H * 0.26 + Math.cos(t * 0.7) * 90;
+  var neb1 = c.createRadialGradient(orb1X, orb1Y, 10, orb1X, orb1Y, 360);
+  neb1.addColorStop(0, 'rgba(139, 92, 246, 0.24)');
+  neb1.addColorStop(1, 'rgba(139, 92, 246, 0)');
+  c.fillStyle = neb1;
+  c.fillRect(0, 0, W, H);
+
+  var orb2X = W * 0.74 + Math.cos(t * 0.8) * 130;
+  var orb2Y = H * 0.68 + Math.sin(t * 1.1) * 110;
+  var neb2 = c.createRadialGradient(orb2X, orb2Y, 10, orb2X, orb2Y, 340);
+  neb2.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
+  neb2.addColorStop(1, 'rgba(56, 189, 248, 0)');
+  c.fillStyle = neb2;
+  c.fillRect(0, 0, W, H);
+
+  // 2. Grid dinamis dengan gelombang sapuan cahaya (Radar Sweep)
+  c.save();
+  var step = 68;
+  var geserY = (t * 28) % step;
+  var scanY = ((t * 260) % (H + 300)) - 150;
+
+  for (var x = step; x < W; x += step) {
+    c.strokeStyle = 'rgba(139, 92, 246, 0.10)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(x, 0);
+    c.lineTo(x, H);
+    c.stroke();
+  }
+  for (var y = -step + geserY; y < H; y += step) {
+    var distScan = Math.abs(y - scanY);
+    var boost = distScan < 140 ? (1 - distScan / 140) * 0.22 : 0;
+    c.strokeStyle = 'rgba(167, 139, 250, ' + (0.09 + boost) + ')';
+    c.lineWidth = boost > 0.05 ? 1.8 : 1;
+    c.beginPath();
+    c.moveTo(0, y);
+    c.lineTo(W, y);
+    c.stroke();
+  }
+
+  // Garis laser scan halus melintas vertikal
+  var scanGrad = c.createLinearGradient(0, scanY - 70, 0, scanY + 70);
+  scanGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+  scanGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.12)');
+  scanGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+  c.fillStyle = scanGrad;
+  c.fillRect(0, scanY - 70, W, 140);
+  c.restore();
+
+  // 3. Jalur PCB Circuit Trace bertingkat dengan data pulse berekor cahaya
+  c.save();
+  var traces = [
+    { pts: [[42, 210], [180, 210], [230, 260], [W - 230, 260], [W - 180, 210], [W - 42, 210]], speed: 0.36, phase: 0.0, col: '#A78BFA' },
+    { pts: [[42, 540], [150, 540], [195, 585], [W - 195, 585], [W - 150, 540], [W - 42, 540]], speed: 0.31, phase: 0.42, col: '#38BDF8' },
+    { pts: [[W - 42, 1140], [W - 170, 1140], [W - 215, 1185], [215, 1185], [170, 1140], [42, 1140]], speed: 0.34, phase: 0.21, col: '#34D399' },
+    { pts: [[42, 1520], [200, 1520], [245, 1475], [W - 245, 1475], [W - 200, 1520], [W - 42, 1520]], speed: 0.39, phase: 0.68, col: '#A78BFA' }
+  ];
+
+  for (var tr = 0; tr < traces.length; tr++) {
+    var item = traces[tr];
+    var pts = item.pts;
+
+    // Gambar jalur PCB
+    c.strokeStyle = 'rgba(167, 139, 250, 0.18)';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(pts[0][0], pts[0][1]);
+    for (var pIdx = 1; pIdx < pts.length; pIdx++) {
+      c.lineTo(pts[pIdx][0], pts[pIdx][1]);
+    }
+    c.stroke();
+
+    // Titik solder PCB di setiap belokan
+    for (var pIdx2 = 1; pIdx2 < pts.length - 1; pIdx2++) {
+      c.fillStyle = 'rgba(167, 139, 250, 0.35)';
+      c.beginPath();
+      c.arc(pts[pIdx2][0], pts[pIdx2][1], 4, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // Hitung total panjang jalur untuk menggerakkan paket sinyal
+    var segLens = [];
+    var totalLen = 0;
+    for (var sIdx = 0; sIdx < pts.length - 1; sIdx++) {
+      var dx = pts[sIdx + 1][0] - pts[sIdx][0];
+      var dy = pts[sIdx + 1][1] - pts[sIdx][1];
+      var l = Math.hypot(dx, dy);
+      segLens.push(l);
+      totalLen += l;
+    }
+
+    // Gambar 2 paket cahaya per jalur dengan ekor (trail)
+    for (var pkt = 0; pkt < 2; pkt++) {
+      var uHead = (t * item.speed + item.phase + pkt * 0.5) % 1;
+      for (var tail = 0; tail < 6; tail++) {
+        var uSample = (uHead - tail * 0.014 + 1) % 1;
+        var targetDist = uSample * totalLen;
+        var acc = 0;
+        var px = pts[0][0], py = pts[0][1];
+        for (var sIdx2 = 0; sIdx2 < segLens.length; sIdx2++) {
+          if (acc + segLens[sIdx2] >= targetDist) {
+            var frac = (targetDist - acc) / segLens[sIdx2];
+            px = pts[sIdx2][0] + (pts[sIdx2 + 1][0] - pts[sIdx2][0]) * frac;
+            py = pts[sIdx2][1] + (pts[sIdx2 + 1][1] - pts[sIdx2][1]) * frac;
+            break;
+          }
+          acc += segLens[sIdx2];
+        }
+        var alphaTrail = (1 - tail / 6) * 0.9;
+        var radTrail = (1 - tail / 6) * 5.5 + 1.5;
+        c.save();
+        c.globalAlpha = alphaTrail;
+        c.fillStyle = item.col;
+        c.beginPath();
+        c.arc(px, py, radTrail, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+    }
+  }
+  c.restore();
+
+  // 4. Aliran kode & simbol teknis vertikal (Code Stream) di sisi kiri & kanan
+  var codeStream = ['01', '10', '{}', '=>', '[]', '()', '&&', '||', 'SQL', 'API', 'GIT', '0x1'];
+  c.save();
+  c.font = '700 18px ' + KLEBET_FONT_MONO;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+
+  for (var colIdx = 0; colIdx < 14; colIdx++) {
+    var seedX = Math.sin(colIdx * 37.13 + 11.7) * 43758.5453;
+    var rx = seedX - Math.floor(seedX);
+    // Sebar lebih rapat di pinggir kiri & kanan agar tengah tetap bersih & terbaca
+    var laneX = colIdx % 2 === 0
+      ? 68 + rx * 210
+      : W - 68 - rx * 210;
+
+    var seedSpd = Math.sin(colIdx * 19.31 + 5.3) * 19283.43;
+    var rSpd = seedSpd - Math.floor(seedSpd);
+    var fallSpeed = 75 + rSpd * 95;
+
+    for (var rowIdx = 0; rowIdx < 5; rowIdx++) {
+      var py = ((t * fallSpeed + colIdx * 190 + rowIdx * 380) % (H + 120)) - 60;
+      var flicker = 0.14 + 0.18 * Math.sin(t * 4.0 + colIdx + rowIdx * 1.7);
+      var tok = codeStream[(colIdx * 3 + rowIdx + Math.floor(t * 2)) % codeStream.length];
+
+      c.fillStyle = rowIdx === 0
+        ? 'rgba(56, 189, 248, ' + (flicker + 0.15) + ')'
+        : (colIdx % 3 === 0 ? 'rgba(52, 211, 153, ' + flicker + ')' : 'rgba(167, 139, 250, ' + flicker + ')');
+      c.fillText(tok, laneX, py);
+    }
+  }
+  c.restore();
+
+  // 5. Constellation / Network Nodes saling terhubung dinamis
+  c.save();
+  var nodes = [];
+  for (var n = 0; n < 14; n++) {
+    var a1 = Math.sin(n * 15.7 + 3.1) * 10000;
+    var bx = (a1 - Math.floor(a1)) * (W - 180) + 90;
+    var a2 = Math.cos(n * 23.3 + 7.9) * 10000;
+    var by = (a2 - Math.floor(a2)) * (H - 220) + 110;
+    var nx = bx + Math.sin(t * (0.8 + (n % 3) * 0.25) + n) * 48;
+    var ny = by + Math.cos(t * (0.7 + (n % 4) * 0.2) + n * 1.4) * 48;
+    nodes.push({ x: nx, y: ny });
+  }
+
+  for (var n1 = 0; n1 < nodes.length; n1++) {
+    for (var n2 = n1 + 1; n2 < nodes.length; n2++) {
+      var d = Math.hypot(nodes[n1].x - nodes[n2].x, nodes[n1].y - nodes[n2].y);
+      if (d < 260) {
+        var linkAlpha = (1 - d / 260) * 0.24;
+        c.strokeStyle = 'rgba(167, 139, 250, ' + linkAlpha + ')';
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(nodes[n1].x, nodes[n1].y);
+        c.lineTo(nodes[n2].x, nodes[n2].y);
+        c.stroke();
+      }
+    }
+    c.fillStyle = n1 % 2 === 0 ? 'rgba(167, 139, 250, 0.45)' : 'rgba(56, 189, 248, 0.45)';
+    c.beginPath();
+    c.arc(nodes[n1].x, nodes[n1].y, 3.2, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.restore();
+
+  // Bingkai HUD sudut teknis (Corner Brackets)
+  c.save();
+  c.strokeStyle = 'rgba(167, 139, 250, 0.35)';
+  c.lineWidth = 2.5;
+  var m = 42, bLen = 36;
+  // Kiri atas
+  c.beginPath(); c.moveTo(m, m + bLen); c.lineTo(m, m); c.lineTo(m + bLen, m); c.stroke();
+  // Kanan atas
+  c.beginPath(); c.moveTo(W - m - bLen, m); c.lineTo(W - m, m); c.lineTo(W - m, m + bLen); c.stroke();
+  // Kiri bawah
+  c.beginPath(); c.moveTo(m, H - m - bLen); c.lineTo(m, H - m); c.lineTo(m + bLen, H - m); c.stroke();
+  // Kanan bawah
+  c.beginPath(); c.moveTo(W - m - bLen, H - m); c.lineTo(W - m, H - m); c.lineTo(W - m, H - m - bLen); c.stroke();
+  c.restore();
+};
+
+// Menggambar logo 'E' bergaya ungu-ke-hitam langsung tanpa kotak pembungkus
+var klebetGambarSimbolE = function(c, s, t) {
+  var gradLogo = c.createLinearGradient(0, -0.52 * s, 0, 0.52 * s);
+  gradLogo.addColorStop(0.0, '#9333EA');
+  gradLogo.addColorStop(0.45, '#7E22CE');
+  gradLogo.addColorStop(0.78, '#3B0764');
+  gradLogo.addColorStop(1.0, '#09090B');
+
+  var shimmer = 0.5 + 0.5 * Math.sin(t * 3.2);
+
+  c.save();
+  c.fillStyle = gradLogo;
+
+  // Bagian atas huruf 'E'
+  c.beginPath();
+  c.moveTo(-0.27 * s, -0.46 * s);
+  c.lineTo(0.37 * s, -0.46 * s);
+  c.lineTo(0.37 * s, -0.32 * s);
+  c.lineTo(-0.12 * s, -0.32 * s);
+  c.quadraticCurveTo(-0.16 * s, -0.32 * s, -0.16 * s, -0.27 * s);
+  c.lineTo(-0.16 * s, -0.05 * s);
+  c.quadraticCurveTo(-0.23 * s, 0.01 * s, -0.27 * s, 0.06 * s);
+  c.lineTo(-0.27 * s, -0.32 * s);
+  c.quadraticCurveTo(-0.27 * s, -0.46 * s, -0.27 * s, -0.46 * s);
+  c.closePath();
+  c.fill();
+
+  // Bagian tengah-bawah huruf 'E'
+  c.beginPath();
+  c.moveTo(-0.27 * s, 0.14 * s);
+  c.quadraticCurveTo(-0.18 * s, 0.01 * s, 0.02 * s, 0.005 * s);
+  c.bezierCurveTo(0.20 * s, 0.00 * s, 0.28 * s, -0.05 * s, 0.31 * s, -0.14 * s);
+  c.bezierCurveTo(0.32 * s, -0.02 * s, 0.23 * s, 0.11 * s, 0.04 * s, 0.12 * s);
+  c.lineTo(-0.12 * s, 0.12 * s);
+  c.quadraticCurveTo(-0.16 * s, 0.12 * s, -0.16 * s, 0.17 * s);
+  c.lineTo(-0.16 * s, 0.28 * s);
+  c.quadraticCurveTo(-0.16 * s, 0.33 * s, -0.10 * s, 0.33 * s);
+  c.lineTo(0.37 * s, 0.33 * s);
+  c.lineTo(0.37 * s, 0.47 * s);
+  c.lineTo(-0.12 * s, 0.47 * s);
+  c.quadraticCurveTo(-0.27 * s, 0.47 * s, -0.27 * s, 0.30 * s);
+  c.closePath();
+  c.fill();
+
+  // Sorotan tepi ungu menyala dinamis
+  c.strokeStyle = 'rgba(216, 180, 254, ' + (0.24 + 0.22 * shimmer) + ')';
+  c.lineWidth = Math.max(1.8, 0.013 * s);
+  c.stroke();
+
+  c.restore();
+};
+
+var klebetAvatar = function(c, cx, cy, t) {
+  var masuk = klebetEaseOutBack(klebetClamp01(t / 0.8));
+  var melayangY = Math.sin(t * 2.4) * 7;
+  var denyut = 1 + Math.sin(t * 3.2) * 0.022;
+
+  c.save();
+  c.translate(cx, cy + melayangY);
+  c.scale(masuk * denyut, masuk * denyut);
+
+  // Aura cahaya ungu-cyan berdenyut di belakang logo (tanpa kotak pembungkus)
+  var pulseHalo = 165 + Math.sin(t * 3.0) * 18;
+  var halo = c.createRadialGradient(0, 0, 14, 0, 0, pulseHalo);
+  halo.addColorStop(0, 'rgba(147, 51, 234, 0.42)');
+  halo.addColorStop(0.55, 'rgba(56, 189, 248, 0.14)');
+  halo.addColorStop(1, 'rgba(9, 9, 11, 0)');
+  c.fillStyle = halo;
+  c.beginPath();
+  c.arc(0, 0, pulseHalo, 0, Math.PI * 2);
+  c.fill();
+
+  // Cincin orbit tipis berputar halus di belakang logo (bukan kotak)
+  c.save();
+  c.rotate(t * 0.65);
+  c.strokeStyle = 'rgba(167, 139, 250, 0.28)';
+  c.lineWidth = 2;
+  c.setLineDash([24, 18]);
+  c.beginPath();
+  c.arc(0, 0, 132, 0, Math.PI * 2);
+  c.stroke();
+  c.restore();
+
+  // Logo 'E' langsung tampil bebas tanpa bingkai kotak
+  klebetGambarSimbolE(c, 225, t);
+
+  c.restore();
+};
+
+var klebetIdentitas = function(c, t) {
+  var baseY = H * 0.42;
+
+  klebetKalimatAnimasi(c, {
+    teks: '// HELLO, WORLD',
+    x: W * 0.5,
+    y: baseY - 84,
+    t: t,
+    tMulai: 0.25,
+    jedaKata: 0.16,
+    durasiKata: 0.36,
+    font: '700 22px ' + KLEBET_FONT_MONO,
+    warna: KLEBET_P.unguTerang,
+    align: 'center',
+    geserY: 14
+  });
+
+  klebetHurufAnimasi(c, {
+    teks: 'KLEBET',
+    x: W * 0.5,
+    y: baseY - 14,
+    t: t,
+    tMulai: 0.51,
+    jedaHuruf: 0.065,
+    durasiHuruf: 0.42,
+    font: '900 94px ' + KLEBET_FONT_UTAMA,
+    warna: KLEBET_P.putih,
+    geserY: 28
+  });
+
+  var progGaris = klebetEaseOutCubic(klebetClamp01((t - 1.05) / 0.55));
+  if (progGaris > 0.001) {
+    var lebarGaris = 340 * progGaris;
+    var gradGaris = c.createLinearGradient(W * 0.5 - lebarGaris * 0.5, 0, W * 0.5 + lebarGaris * 0.5, 0);
+    gradGaris.addColorStop(0, 'rgba(139, 92, 246, 0)');
+    gradGaris.addColorStop(0.5, KLEBET_P.unguTerang);
+    gradGaris.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    c.fillStyle = gradGaris;
+    c.fillRect(W * 0.5 - lebarGaris * 0.5, baseY + 44, lebarGaris, 4);
+
+    // Kilau bergerak di sepanjang garis pembatas
+    var kilauX = W * 0.5 - lebarGaris * 0.5 + ((t * 180) % lebarGaris);
+    c.fillStyle = 'rgba(250, 250, 250, 0.85)';
+    c.beginPath();
+    c.arc(kilauX, baseY + 46, 3.5, 0, Math.PI * 2);
+    c.fill();
+  }
+};
+
+var klebetKartu = function(c, t) {
+  var cardW = W - 160;
+  var cardX = 80;
+
+  // Kartu 1: Content Creator
+  var p1 = klebetEaseOutCubic(klebetClamp01((t - 1.45) / 0.55));
+  var float1 = Math.sin(t * 2.3) * 3.5;
+  var y1 = H * 0.53 + (1 - p1) * 24 + float1;
+  if (p1 > 0.001) {
+    c.save();
+    c.globalAlpha = p1;
+    klebetKotakBulat(c, cardX, y1, cardW, 118, 20);
+    c.fillStyle = KLEBET_P.kartu;
+    c.fill();
+    c.strokeStyle = 'rgba(167, 139, 250, 0.58)';
+    c.lineWidth = 2.5;
+    c.stroke();
+
+    // Kilau cahaya menyapu pinggiran kartu secara berkala
+    var sweep1 = ((t * 0.55) % 1) * cardW;
+    var sweepGrad1 = c.createLinearGradient(cardX + sweep1 - 80, y1, cardX + sweep1 + 80, y1);
+    sweepGrad1.addColorStop(0, 'rgba(167, 139, 250, 0)');
+    sweepGrad1.addColorStop(0.5, 'rgba(167, 139, 250, 0.14)');
+    sweepGrad1.addColorStop(1, 'rgba(167, 139, 250, 0)');
+    klebetKotakBulat(c, cardX, y1, cardW, 118, 20);
+    c.fillStyle = sweepGrad1;
+    c.fill();
+
+    klebetKotakBulat(c, cardX + 28, y1 + 27, 64, 64, 16);
+    c.fillStyle = 'rgba(139, 92, 246, 0.24)';
+    c.fill();
+    c.fillStyle = KLEBET_P.unguTerang;
+    c.beginPath();
+    c.moveTo(cardX + 52, y1 + 45);
+    c.lineTo(cardX + 74, y1 + 59);
+    c.lineTo(cardX + 52, y1 + 73);
+    c.closePath();
+    c.fill();
+    c.restore();
+
+    klebetKalimatAnimasi(c, {
+      teks: 'Content Creator',
+      x: cardX + 114,
+      y: y1 + 45,
+      t: t,
+      tMulai: 1.06,
+      jedaKata: 0.16,
+      durasiKata: 0.38,
+      font: '800 34px ' + KLEBET_FONT_UTAMA,
+      warna: KLEBET_P.putih,
+      align: 'left',
+      geserY: 16
+    });
+
+    klebetKalimatAnimasi(c, {
+      teks: 'Bercerita, edukasi & berbagi insight visual',
+      x: cardX + 114,
+      y: y1 + 81,
+      t: t,
+      tMulai: 1.42,
+      jedaKata: 0.09,
+      durasiKata: 0.34,
+      font: '500 22px ' + KLEBET_FONT_UTAMA,
+      warna: KLEBET_P.abuTerang,
+      align: 'left',
+      geserY: 12
+    });
+  }
+
+  // Kartu 2: Software Engineer
+  var p2 = klebetEaseOutCubic(klebetClamp01((t - 2.75) / 0.55));
+  var float2 = Math.sin(t * 2.3 + 1.4) * 3.5;
+  var y2 = H * 0.53 + 142 + (1 - p2) * 24 + float2;
+  if (p2 > 0.001) {
+    c.save();
+    c.globalAlpha = p2;
+    klebetKotakBulat(c, cardX, y2, cardW, 118, 20);
+    c.fillStyle = KLEBET_P.kartu;
+    c.fill();
+    c.strokeStyle = 'rgba(56, 189, 248, 0.58)';
+    c.lineWidth = 2.5;
+    c.stroke();
+
+    var sweep2 = (((t + 0.6) * 0.55) % 1) * cardW;
+    var sweepGrad2 = c.createLinearGradient(cardX + sweep2 - 80, y2, cardX + sweep2 + 80, y2);
+    sweepGrad2.addColorStop(0, 'rgba(56, 189, 248, 0)');
+    sweepGrad2.addColorStop(0.5, 'rgba(56, 189, 248, 0.14)');
+    sweepGrad2.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    klebetKotakBulat(c, cardX, y2, cardW, 118, 20);
+    c.fillStyle = sweepGrad2;
+    c.fill();
+
+    klebetKotakBulat(c, cardX + 28, y2 + 27, 64, 64, 16);
+    c.fillStyle = 'rgba(56, 189, 248, 0.20)';
+    c.fill();
+    c.fillStyle = KLEBET_P.cyanAksen;
+    c.font = '800 24px ' + KLEBET_FONT_MONO;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('</>', cardX + 60, y2 + 59);
+    c.restore();
+
+    klebetKalimatAnimasi(c, {
+      teks: 'Software Engineer',
+      x: cardX + 114,
+      y: y2 + 45,
+      t: t,
+      tMulai: 2.08,
+      jedaKata: 0.16,
+      durasiKata: 0.38,
+      font: '800 34px ' + KLEBET_FONT_UTAMA,
+      warna: KLEBET_P.putih,
+      align: 'left',
+      geserY: 16
+    });
+
+    klebetKalimatAnimasi(c, {
+      teks: 'Merancang sistem, kode & solusi teknologi',
+      x: cardX + 114,
+      y: y2 + 81,
+      t: t,
+      tMulai: 3.19,
+      jedaKata: 0.09,
+      durasiKata: 0.34,
+      font: '500 22px ' + KLEBET_FONT_UTAMA,
+      warna: KLEBET_P.abuTerang,
+      align: 'left',
+      geserY: 12
+    });
+  }
+};
+
+var klebetTerminal = function(c, t) {
+  var masuk = klebetEaseOutCubic(klebetClamp01((t - 4.0) / 0.5));
+  if (masuk <= 0.001) return;
+
+  var boxX = 80;
+  var boxY = H * 0.74;
+  var boxW = W - 160;
+  var boxH = 86;
+
+  var teksFull = 'const klebet = ["Content Creator", "Software Engineer"];';
+  var progKetik = klebetClamp01((t - 4.25) / 2.2);
+  var jumlahKarakter = Math.floor(teksFull.length * progKetik);
+  var kursor = Math.floor(t * 3.0) % 2 === 0 ? '█' : '';
+  var tampil = teksFull.slice(0, jumlahKarakter) + kursor;
+
+  c.save();
+  c.globalAlpha = masuk;
+  klebetKotakBulat(c, boxX, boxY, boxW, boxH, 14);
+  c.fillStyle = 'rgba(10, 10, 14, 0.92)';
+  c.fill();
+  c.strokeStyle = 'rgba(52, 211, 153, 0.42)';
+  c.lineWidth = 2;
+  c.stroke();
+
+  c.fillStyle = KLEBET_P.hijauKode;
+  c.font = '600 21px ' + KLEBET_FONT_MONO;
+  c.textAlign = 'left';
+  c.textBaseline = 'middle';
+  c.fillText('> ' + tampil, boxX + 26, boxY + boxH * 0.5);
+  c.restore();
+};
+
+var klebetVignette = function(c, t) {
+  var keluar = t > 7.30 ? klebetClamp01((t - 7.30) / 0.60) : 0;
+
+  var vig = c.createRadialGradient(W * 0.5, H * 0.48, W * 0.36, W * 0.5, H * 0.5, H * 0.74);
+  vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  vig.addColorStop(1, 'rgba(5, 5, 8, 0.58)');
+  c.fillStyle = vig;
+  c.fillRect(0, 0, W, H);
+
+  if (keluar > 0) {
+    c.fillStyle = 'rgba(9, 9, 11, ' + keluar + ')';
+    c.fillRect(0, 0, W, H);
+  }
+};
+
+var SCENE = {
+  dur: 163.5,
+  sub: {
+    gaya: 'polos',
+    font: '700 44px system-ui, -apple-system, sans-serif',
+    warna: '#1E293B',
+    aksen: '#DC2626',
+    kunci: ['92 x 97', '8.924', '94 x 95', '8.930', '99 x 92', 'Nikhilam'],
+    maks: 4,
+    y: () => ({ x: W * 0.5, y: H * 0.89 })
+  },
+  peristiwa: [
+    { ev: 1,  t: 0.5,                     sfx: 'pencil' },
+    { ev: 2,  t: K_92x97.e,               sfx: 'pop' },
+    { ev: 3,  t: T_B1_END - 1.5,          sfx: 'swipe' },
+    { ev: 4,  t: K_S2_L1.t,               sfx: 'pencil' },
+    { ev: 5,  t: K_S2_HSL.e,              sfx: 'pop' },
+    { ev: 6,  t: T_B2_END - 1.5,          sfx: 'swipe' },
+    { ev: 7,  t: K_S3_Q.t,                sfx: 'pencil' },
+    { ev: 8,  t: T_B3_END - 1.5,          sfx: 'swipe' },
+    { ev: 9,  t: K_S4_Q.t,                sfx: 'pencil' },
+    { ev: 10, t: K_S4_BOX.t,              sfx: 'pop' },
+    { ev: 11, t: T_B4_END - 1.5,          sfx: 'swipe' },
+    { ev: 12, t: K_S5_1.t,                sfx: 'pencil' },
+    { ev: 13, t: K_S5_CTA.t,              sfx: 'pop' }
+  ],
+  audio: { vo: [
+    { src: 'assets/audio/vo-intro.mp3', at: 0.000, teks: 'Halo, gua Klebet, seorang content creator sekaligus software engineer. Langsung aja kita mulai pembahasannya!' },
+    { src: 'assets/audio/vo-01.mp3', at: 8.000, teks: 'Pernah nggak lo ngitung perkalian angka yang deket seratus kayak sembilan puluh dua kali sembilan puluh tujuh? Kalau dihitung manual pakai cara bersusun biasa, lumayan makan waktu dan rawan banget bikin lo ketuker angka. Padahal ada trik cepatnya lho, namanya metode kekurangan dari seratus alias Nikhilam. Kelihatan gede angkanya, tapi polanya super simpel. Perhatiin pelan-pelan ya cara kerjanya.' },
+    { src: 'assets/audio/vo-02.mp3', at: 31.208, teks: 'Caranya gampang banget, kita bedah pelan-pelan mulai dari selisihnya dari seratus. Pertama, seratus kurang sembilan puluh dua itu delapan. Kedua, seratus kurang sembilan puluh tujuh itu tiga. Nah, sekarang kita jumlahin selisihnya pelan-pelan: delapan tambah tiga sama dengan sebelas. Dari sebelas ini, kita cari dua digit depan: seratus kurang sebelas hasilnya delapan puluh sembilan. Lalu kita cari dua digit belakang: kalikan selisihnya, delapan kali tiga sama dengan dua puluh empat. Terakhir, kita gabungin pelan-pelan: delapan puluh sembilan di depan dan dua puluh empat di belakang, jadinya delapan ribu sembilan ratus dua puluh empat. Nah, gampang banget kan? Jadi kuncinya cuma selisih, jumlahkan, lalu gabung depan belakang. Yuk kita tes di soal berikutnya!' },
+    { src: 'assets/audio/vo-03.mp3', at: 80.936, teks: 'Sekarang kita cobain pelan-pelan ke soal kedua, sembilan puluh empat kali sembilan puluh lima. Selisihnya enam dan lima, kita jumlahin dulu: enam tambah lima sama dengan sebelas. Hitung bagian depannya: seratus kurang sebelas dapat delapan puluh sembilan. Lalu hitung bagian belakangnya: enam kali lima hasilnya tiga puluh. Kita tulis pelan-pelan hasilnya: delapan ribu sembilan ratus tiga puluh. Kelihatan kan, polanya sama persis kayak soal pertama?' },
+    { src: 'assets/audio/vo-04.mp3', at: 109.904, teks: 'Nah, sekarang giliran lo nih cobain soal ketiga: sembilan puluh sembilan kali sembilan puluh dua. Gue kasih waktu lebih lama biar lo bisa ngitung dengan santai. Petunjuk selisihnya cuma dua baris: seratus kurang sembilan puluh sembilan itu satu, dan seratus kurang sembilan puluh dua itu delapan. Coba hitung sendiri dua digit depan sama dua digit belakangnya di kotak tanda tanya itu, lalu tulis jawaban lo di kolom komentar ya!' },
+    { src: 'assets/audio/vo-05.mp3', at: 134.120, teks: 'Biar makin nempel dan nggak gampang lupa, kita ulangi pelan-pelan tiga langkah utamanya. Langkah pertama: cari selisih tiap angka dari seratus. Langkah kedua: jumlahkan selisihnya. Langkah ketiga: seratus kurang jumlah buat bagian depan, lalu kali selisih buat bagian belakang. Gimana, jauh lebih gampang dan terarah kan triknya? Kalau lo suka konten hitung cepat kayak gini, ikutin terus akun ini buat trik matematika seru lainnya!' }
+  ], sfx: [], music: null },
+  build(tl) {
+    tl.to({}, { duration: 163.5, ease: 'none' }, 0);
+  },
+  frame(t) {
+    // ---- Segmen intro Klebet (0 .. T_INTRO) ----
+    if (t < T_INTRO) {
+      papanCtx.clearRect(0, 0, W, H);
+      klebetCtx.clearRect(0, 0, W, H);
+      klebetLatar(klebetCtx, t);
+      klebetAvatar(klebetCtx, W * 0.5, H * 0.23, t);
+      klebetIdentitas(klebetCtx, t);
+      klebetKartu(klebetCtx, t);
+      klebetTerminal(klebetCtx, t);
+      klebetVignette(klebetCtx, t);
+      papanCtx.drawImage(klebetCv, 0, 0);
+      return;
+    }
+
+    papanCtx.clearRect(0, 0, W, H);
+
+    var idxAktif = t < T_B1_END ? 0 : t < T_B2_END ? 1 : t < T_B3_END ? 2 : t < T_B4_END ? 3 : 4;
+    papanGambarLatar(papanCtx, t, idxAktif);
+
+    papanRenderDenganHapus(papanCtx, papanIde1, t, 0.0,      T_B1_END, T_B1_END - 1.5, T_B1_END);
+    papanRenderDenganHapus(papanCtx, papanIde2, t, T_B1_END, T_B2_END, T_B2_END - 1.5, T_B2_END);
+    papanRenderDenganHapus(papanCtx, papanIde3, t, T_B2_END, T_B3_END, T_B3_END - 1.5, T_B3_END);
+    papanRenderDenganHapus(papanCtx, papanIde4, t, T_B3_END, T_B4_END, T_B4_END - 1.5, T_B4_END);
+    papanRenderDenganHapus(papanCtx, papanIde5, t, T_B4_END, T_B5_END, T_B5_END,       T_B5_END);
+  }
+};
