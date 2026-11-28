@@ -294,8 +294,8 @@ var papanKataCari = function(frasa, minIdx) {
     if (cocok) {
       var first = list[i];
       var last = list[i + target.length - 1];
-      var t0 = typeof first.t === 'number' ? first.t : (first.start || 0);
-      var t1 = typeof last.e === 'number' ? last.e : (last.end || (t0 + 1.5));
+      var t0 = typeof first.t === 'number' ? first.t : typeof first.t0 === 'number' ? first.t0 : (first.start || 0);
+      var t1 = typeof last.e === 'number' ? last.e : typeof last.t1 === 'number' ? last.t1 : (last.end || (t0 + 1.5));
       return { idx: i, t: t0, e: t1, dur: Math.max(0.6, t1 - t0) };
     }
   }
@@ -1759,7 +1759,9 @@ var SCENE = {
     // ke #stage SESUDAH papanCv, jadi tanpa z-index dia menumpuk di atas dan
     // menutupi frame proyek selamanya (frame proyek tergambar tapi tak terlihat).
     if (klebetCv.style.visibility !== 'hidden') klebetCv.style.visibility = 'hidden';
-    t = t - T_INTRO;
+    // kata.js dan K_*.t sudah ABSOLUT (termasuk intro). Jangan kurangi T_INTRO
+    // di sini: dulu `t = t - T_INTRO` membuat semua timecode meleset 8 dtk ->
+    // papan kosong 5 dtk tiap pergantian ide.
     papanCtx.clearRect(0, 0, W, H);
 
     var idxAktif = t < T_B1_END ? 0 : t < T_B2_END ? 1 : t < T_B3_END ? 2 : t < T_B4_END ? 3 : 4;
